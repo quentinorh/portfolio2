@@ -2,6 +2,7 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>PlastiColor</title>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -11,6 +12,7 @@
       background: #ffffff;
       color: #1a1a1a;
       height: 100vh;
+      height: 100dvh;
       display: flex;
       flex-direction: column;
       overflow: hidden;
@@ -26,6 +28,7 @@
       gap: 16px;
       flex-shrink: 0;
     }
+    header > div:first-child { flex: 1; }
     .logo  { font-size: 1.4rem; font-weight: 800; letter-spacing: 3px; color: #1a1a1a; }
     .tagline { font-size: 0.78rem; color: #888; }
 
@@ -70,18 +73,9 @@
     #colors-list-section { flex: 1; overflow-y: auto; padding: 14px 16px; border-bottom: 1px solid #e0e0e0; }
 
     #add-btn {
-      width: 100%;
-      padding: 9px 14px;
-      background: #fff;
-      border: 1px solid #ccc;
-      border-radius: 8px;
-      color: #333;
-      font-size: 0.88rem;
-      font-weight: 500;
-      cursor: pointer;
-      transition: background 0.2s, border-color 0.2s;
+      display: inline-flex; align-items: center; justify-content: center;
+      flex: 0 0 auto;
     }
-    #add-btn:hover { background: #f0f0f0; border-color: #aaa; }
 
     .palette-io-row {
       display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap;
@@ -218,13 +212,6 @@
     .ctrl-group select {
       background: transparent; border: none; color: #333; font-size: 0.85rem; outline: none; cursor: pointer;
     }
-    #generate-btn {
-      padding: 8px 20px;
-      background: #1a1a1a;
-      border: none; border-radius: 8px; color: #fff;
-      font-size: 0.88rem; font-weight: 600; cursor: pointer; transition: background 0.2s;
-    }
-    #generate-btn:hover { background: #333; }
     #swatch-count { font-size: 0.75rem; color: #888; }
 
     #swatch-scroll { flex: 1; overflow-y: auto; padding: 16px; user-select: none; }
@@ -309,13 +296,8 @@
     }
     .modal-header { display: flex; justify-content: space-between; align-items: center; }
     .modal-header h3 { font-size: 0.95rem; }
-    .modal-ral-block {
-      padding-bottom: 10px;
-      margin-bottom: 2px;
-      border-bottom: 1px solid #e0e0e0;
-    }
     .modal-row.ral-row { flex-wrap: nowrap; align-items: center; }
-    .modal-row.ral-row label { width: 68px; flex-shrink: 0; }
+    .modal-row.ral-row label { flex-shrink: 0; }
     #ral-input { flex: 1; min-width: 0; }
     .ral-apply-btn {
       flex-shrink: 0;
@@ -333,7 +315,7 @@
     .ral-hint {
       font-size: 0.68rem;
       color: #888;
-      margin: 6px 0 0 78px;
+      margin: 4px 0 0 0;
       line-height: 1.35;
       min-height: 1.2em;
     }
@@ -392,6 +374,115 @@
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: #ccc; border-radius: 3px; }
     ::-webkit-scrollbar-thumb:hover { background: #aaa; }
+
+    /* ─── HEADER ─── */
+    #mobile-generate-btn { display: none; }
+    #mobile-back-btn { display: none; }
+
+    /* ─── RESPONSIVE : MOBILE VIEWS ─── */
+
+    @media (max-width: 860px) {
+      body { overflow: hidden; }
+      main { flex-direction: column; overflow: hidden; }
+
+      /* ── Aside = vue plein écran par défaut ── */
+      aside {
+        width: 100%; min-width: 0;
+        border-right: none;
+        flex: 1;
+        overflow: hidden;
+      }
+      #colors-list-section { flex: 1; overflow-y: auto; }
+      .site-footer { border-top: none; }
+
+      /* ── Section = masquée par défaut sur mobile ── */
+      section { display: none !important; }
+
+      /* ── Basculement vers la vue nuancier ── */
+      body.mobile-swatch-active aside { display: none !important; }
+      body.mobile-swatch-active section {
+        display: flex !important;
+        flex: 1; overflow: hidden;
+      }
+
+      #mobile-generate-btn {
+        display: inline-flex;
+        padding: 8px 16px; background: #1a1a1a; border: none; border-radius: 8px;
+        color: #fff; font-size: 0.84rem; font-weight: 600; cursor: pointer;
+        transition: background 0.2s; white-space: nowrap;
+      }
+      #mobile-generate-btn:hover { background: #333; }
+
+      /* ── Bouton retour dans les contrôles du nuancier ── */
+      #mobile-back-btn {
+        display: inline-flex; align-items: center; justify-content: center;
+        width: 36px; height: 36px;
+        background: #f5f5f5; border: 1px solid #ddd; border-radius: 8px;
+        color: #555; font-size: 1.1rem; cursor: pointer;
+        transition: background 0.15s;
+      }
+      #mobile-back-btn:hover { background: #eaeaea; }
+
+      #swatch-controls { flex-wrap: wrap; }
+      #swatch-scroll { overflow-y: auto; }
+    }
+
+    @media (max-width: 640px) {
+      header { padding: 10px 14px; gap: 10px; }
+      .logo { font-size: 1.15rem; letter-spacing: 2px; }
+      .tagline { font-size: 0.7rem; }
+
+      .panel-section { padding: 10px 12px; }
+      #colors-list-section { padding: 10px 12px; }
+      #swatch-controls { padding: 10px 12px; gap: 8px; }
+      #swatch-scroll { padding: 12px; }
+
+      #result-display-wrap { height: 180px; }
+
+      /* Modal */
+      #color-modal {
+        width: calc(100vw - 24px); max-width: 600px;
+        padding: 16px; gap: 10px;
+        max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px);
+        overflow-y: auto;
+      }
+      #modal-body-row { flex-direction: column; }
+      #modal-left-col { width: 100%; }
+      #wheel-wrap {
+        width: min(260px, 100%); height: min(260px, calc(100vw - 56px));
+        margin: 0 auto;
+      }
+      #wheel-canvas, #cursor-canvas {
+        width: 100% !important; height: 100% !important;
+      }
+      #preview-col {
+        flex-direction: row; gap: 8px;
+        min-height: 60px; max-height: 80px;
+      }
+
+      .site-footer { padding: 8px 12px; font-size: 0.68rem; }
+    }
+
+    @media (max-width: 400px) {
+      header { padding: 8px 10px; }
+      .logo { font-size: 1rem; }
+
+      .panel-section { padding: 8px 10px; }
+      #colors-list-section { padding: 8px 10px; }
+      #swatch-controls { padding: 8px 10px; gap: 6px; }
+      .ctrl-group { padding: 5px 8px; }
+      #swatch-scroll { padding: 8px; }
+
+      #result-display-wrap { height: 150px; }
+
+      .modal-row label { width: 60px; font-size: 0.68rem; }
+      input[type="number"].modal-input { width: 48px; }
+
+      .ral-hint { margin-left: 0; }
+
+      #swatch-tooltip { min-width: 180px; max-width: 220px; }
+      .tip-swatch { height: 120px; }
+    }
   </style>
 </head>
 <body>
@@ -399,20 +490,18 @@
 <header>
   <div>
     <div class="logo">PLASTICOLOR</div>
-    <div class="tagline">Simulateur de mélange de couleurs plastiques</div>
+    <div class="tagline">Simulateur de mélange de couleurs</div>
   </div>
+  <button id="mobile-generate-btn">Nuancier</button>
 </header>
 
 <main>
   <!-- ── LEFT PANEL ── -->
   <aside>
-    <div class="panel-section">
-      <button id="add-btn">＋ Ajouter une couleur</button>
-    </div>
 
     <div id="colors-list-section">
-      <div class="section-title">Couleurs sélectionnées</div>
       <div class="palette-io-row">
+        <button id="add-btn" class="io-btn" title="Ajouter une couleur"><svg width="14" height="14" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="9" y1="3" x2="9" y2="15"/><line x1="3" y1="9" x2="15" y2="9"/></svg></button>
         <button type="button" class="io-btn" id="export-palette-btn" title="Enregistrer les couleurs et proportions dans un fichier JSON">Exporter</button>
         <button type="button" class="io-btn" id="import-palette-btn" title="Charger un fichier JSON précédemment exporté">Importer</button>
       </div>
@@ -445,6 +534,7 @@
   <!-- ── RIGHT PANEL ── -->
   <section>
     <div id="swatch-controls">
+      <button id="mobile-back-btn" title="Réglages"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="2" x2="4" y2="16"/><line x1="9" y1="2" x2="9" y2="16"/><line x1="14" y1="2" x2="14" y2="16"/><circle cx="4" cy="6" r="1.4" fill="currentColor"/><circle cx="9" cy="12" r="1.4" fill="currentColor"/><circle cx="14" cy="8" r="1.4" fill="currentColor"/></svg></button>
       <div class="ctrl-group">
         <span class="ctrl-lbl">Précision</span>
         <select id="steps-sel">
@@ -454,13 +544,12 @@
           <option value="20">Très haute</option>
         </select>
       </div>
-      <button id="generate-btn">▶ Générer le nuancier</button>
       <span id="swatch-count"></span>
     </div>
 
     <div id="swatch-scroll">
       <div class="swatch-empty">
-        Ajoutez des couleurs puis cliquez sur <strong>Générer le nuancier</strong>
+        Ajoutez des couleurs pour voir le nuancier</strong>
       </div>
     </div>
 
@@ -484,9 +573,9 @@
       <button id="modal-close-btn">✕</button>
     </div>
 
-    <div class="modal-ral-block">
+    <div>
       <div class="modal-row ral-row">
-        <label for="ral-input">Code RAL</label>
+        <label for="ral-input">RAL</label>
         <input type="text" id="ral-input" class="modal-input" placeholder="ex. 5015, RAL 3020" maxlength="20" autocomplete="off">
         <button type="button" class="ral-apply-btn" id="ral-apply-btn">Appliquer</button>
       </div>
@@ -606,7 +695,17 @@ let pH = 0, pS = 1, pL = 0.5;   // color picker HSL state
 
 const WC = document.getElementById('wheel-canvas');
 const CC = document.getElementById('cursor-canvas');
-const WSIZE = 260, WRAD = 128;
+let WSIZE = 260, WRAD = 128;
+
+function resizeWheel() {
+  const wrap = document.getElementById('wheel-wrap');
+  if (!wrap) return;
+  const sz = Math.min(260, wrap.clientWidth);
+  WSIZE = sz;
+  WRAD = Math.floor(sz / 2) - 2;
+  WC.width = sz; WC.height = sz;
+  CC.width = sz; CC.height = sz;
+}
 
 function drawWheel(l) {
   const ctx = WC.getContext('2d');
@@ -651,6 +750,7 @@ function drawCursor(h, s) {
 }
 
 function refreshWheel() {
+  resizeWheel();
   drawWheel(pL);
   drawCursor(pH, pS);
   syncInputs();
@@ -692,6 +792,14 @@ function pickFromWheel(e) {
 CC.addEventListener('mousedown', e => { dragging = true; pickFromWheel(e); });
 document.addEventListener('mousemove', e => { if (dragging) pickFromWheel(e); });
 document.addEventListener('mouseup', () => { dragging = false; });
+
+function pickFromTouch(e) {
+  const t = e.touches[0];
+  if (t) pickFromWheel(t);
+}
+CC.addEventListener('touchstart', e => { e.preventDefault(); dragging = true; pickFromTouch(e); }, { passive: false });
+CC.addEventListener('touchmove', e => { e.preventDefault(); if (dragging) pickFromTouch(e); }, { passive: false });
+CC.addEventListener('touchend', () => { dragging = false; });
 
 document.getElementById('lightness-slider').addEventListener('input', e => {
   pL = e.target.value / 100;
@@ -838,6 +946,9 @@ function renderList() {
   const el = document.getElementById('colors-list');
   el.innerHTML = '';
 
+  const genBtn = document.getElementById('mobile-generate-btn');
+  genBtn.style.display = palette.length >= 2 ? '' : 'none';
+
   if (palette.length === 0) {
     el.innerHTML = '<div id="empty-colors">Aucune couleur ajoutée</div>';
     document.getElementById('resultant-section').style.display = 'none';
@@ -890,7 +1001,12 @@ function refreshResultant() {
   const mode = getResultViewMode();
   if (mode === 'layers') drawLayersCanvas();
   else if (mode === 'sparkle') drawSparkleCanvas();
+  if (!isMobileLayout()) {
+    clearTimeout(_swatchDebounce);
+    _swatchDebounce = setTimeout(doGenerate, 120);
+  }
 }
+let _swatchDebounce;
 
 // ── Export / import palette (JSON) ──
 function parsePaletteImport(data) {
@@ -1274,8 +1390,17 @@ initLayersResizeObserver();
 // ════════════════════════════════════════════════════════
 
 let selectedCell = null;
+function isMobileLayout() { return window.innerWidth <= 860; }
 
-document.getElementById('generate-btn').addEventListener('click', () => {
+function showSwatchView() {
+  document.body.classList.add('mobile-swatch-active');
+}
+function showPanelView() {
+  document.body.classList.remove('mobile-swatch-active');
+  hideTooltip();
+}
+
+function doGenerate() {
   const steps = +document.getElementById('steps-sel').value;
   const n = palette.length;
   const scroll = document.getElementById('swatch-scroll');
@@ -1294,6 +1419,14 @@ document.getElementById('generate-btn').addEventListener('click', () => {
   if      (n === 1) gen1(colors, props, scroll);
   else if (n === 2) gen2(colors, steps, scroll);
   else              genN(colors, steps, scroll);
+
+  if (isMobileLayout()) showSwatchView();
+}
+
+document.getElementById('mobile-generate-btn').addEventListener('click', doGenerate);
+document.getElementById('mobile-back-btn').addEventListener('click', showPanelView);
+document.getElementById('steps-sel').addEventListener('change', () => {
+  if (palette.length > 0) doGenerate();
 });
 
 // ── Helpers ──
@@ -1356,7 +1489,7 @@ function gen1(colors, props, container) {
   const r = cmyMix(colors, props);
   const w = document.createElement('div');
   w.style.padding = '10px 0';
-  w.appendChild(makeCell(r, colors, props, 70));
+  w.appendChild(makeCell(r, colors, props, isMobileLayout() ? 280 : 70));
   container.appendChild(w);
   document.getElementById('swatch-count').textContent = '1 teinte';
 }
@@ -1366,7 +1499,8 @@ function gen2(colors, steps, container) {
   const row = document.createElement('div');
   row.style.cssText = 'display:flex;gap:3px;padding:4px 0;';
   const availW = document.getElementById('swatch-scroll').clientWidth - 32;
-  const size = Math.max(20, Math.floor((availW - steps * 3) / (steps + 1)));
+  const m = isMobileLayout() ? 4 : 1;
+  const size = Math.max(20 * m, Math.floor((availW - steps * 3) / (steps + 1)) * m);
   for (let i = 0; i <= steps; i++) {
     const p = [steps - i, i];
     row.appendChild(makeCell(cmyMix(colors, p), colors, p, size));
@@ -1382,7 +1516,8 @@ function gen3(colors, steps, container) {
   grid.style.cssText = 'display:flex;flex-direction:column;gap:3px;padding:4px 0;';
   const GAP = 3;
   const availW = document.getElementById('swatch-scroll').clientWidth - 32;
-  const cellSize = Math.max(18, Math.floor((availW - steps * GAP) / (steps + 1)));
+  const m = isMobileLayout() ? 4 : 1;
+  const cellSize = Math.max(18 * m, Math.floor((availW - steps * GAP) / (steps + 1)) * m);
 
   // Ligne i : proportion couleur1 = steps-i, couleur2 = 0..i, couleur3 = i-couleur2
   for (let i = 0; i <= steps; i++) {
@@ -1495,7 +1630,8 @@ function genN(colors, steps, container) {
   // ── Dimensions des cellules : carrées, remplissent la largeur disponible ──
   const GAP = 3;
   const availW = document.getElementById('swatch-scroll').clientWidth - 32;
-  const cellW = Math.max(14, Math.floor((availW - allCols.length * GAP) / allCols.length));
+  const m = isMobileLayout() ? 4 : 1;
+  const cellW = Math.max(14 * m, Math.floor((availW - allCols.length * GAP) / allCols.length) * m);
 
   // ── Rendu ──
   const wrapper = document.createElement('div');
@@ -1580,6 +1716,18 @@ function showTooltip(cell, result, colors, props) {
 // ════════════════════════════════════════════════════════
 // INIT
 // ════════════════════════════════════════════════════════
+
+let _resizeTimer;
+window.addEventListener('resize', () => {
+  clearTimeout(_resizeTimer);
+  _resizeTimer = setTimeout(() => {
+    if (window.innerWidth > 860)
+      document.body.classList.remove('mobile-swatch-active');
+    if (!document.getElementById('modal-overlay').classList.contains('hidden'))
+      refreshWheel();
+  }, 150);
+});
+
 renderList();
 </script>
 </body>

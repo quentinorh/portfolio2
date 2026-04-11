@@ -168,15 +168,16 @@ export default function AboutPage() {
 
                 <div className="flex flex-wrap gap-2">
                   {[
+                    "Fabrication numérique",
+                    "Low-tech",
+                    "Éco-conception",
                     "Programmation",
+                    "Prototypage",
                     "Design d'objets",
                     "Design graphique",
                     "Gestion de projet",
                     "Médiation",
-                    "Prototypage",
-                    "Fabrication numérique",
                     "Facilitation",
-                    "Éco-conception",
                   ].map((skill) => (
                     <span
                       key={skill}
