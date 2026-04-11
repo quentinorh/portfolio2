@@ -78,7 +78,7 @@
     }
 
     .palette-io-row {
-      display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap;
+      display: flex; gap: 8px; flex-wrap: wrap;
     }
     .io-btn {
       flex: 1; min-width: 0; padding: 7px 10px;
@@ -103,6 +103,7 @@
       overflow: hidden;
     }
     .color-row-top { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .color-row-top .edit-btn { margin-left: auto; }
     .color-swatch {
       width: 28px; height: 28px;
       border-radius: 6px;
@@ -112,7 +113,6 @@
       transition: transform 0.15s, border-color 0.15s;
     }
     .color-swatch:hover { transform: scale(1.12); border-color: rgba(0,0,0,0.3); }
-    .color-hex { font-size: 0.76rem; font-family: monospace; color: #555; flex: 1; }
     .icon-btn {
       background: none; border: none; cursor: pointer;
       padding: 3px 5px; border-radius: 4px; font-size: 0.85rem; line-height: 1;
@@ -169,27 +169,6 @@
       image-rendering: pixelated; image-rendering: crisp-edges;
       vertical-align: top;
     }
-    #result-hex { font-size: 0.78rem; font-family: monospace; color: #555; text-align: center; }
-    #layers-mix-row {
-      display: flex; align-items: center; gap: 8px; margin-top: 8px; margin-bottom: 4px;
-      flex-wrap: wrap;
-    }
-    #layers-mix-row.hidden { display: none; }
-    #layers-mix-row label {
-      font-size: 0.7rem; color: #888; flex-shrink: 0; width: 100%;
-    }
-    #layers-mix-slider {
-      flex: 1; min-width: 0; -webkit-appearance: none; appearance: none;
-      height: 4px; background: #ddd; border-radius: 2px; outline: none; cursor: pointer;
-    }
-    #layers-mix-slider::-webkit-slider-thumb {
-      -webkit-appearance: none; width: 14px; height: 14px; border-radius: 50%;
-      background: #555; cursor: pointer;
-    }
-    #layers-mix-slider::-moz-range-thumb {
-      width: 14px; height: 14px; border-radius: 50%; background: #555; border: none; cursor: pointer;
-    }
-    .layers-mix-val { font-size: 0.72rem; font-family: monospace; color: #555; min-width: 36px; text-align: right; flex-shrink: 0; }
     #empty-colors { color: #aaa; font-size: 0.8rem; text-align: center; padding: 18px 8px; }
 
     /* ─── RIGHT PANEL ─── */
@@ -296,8 +275,12 @@
     }
     .modal-header { display: flex; justify-content: space-between; align-items: center; }
     .modal-header h3 { font-size: 0.95rem; }
-    .modal-row.ral-row { flex-wrap: nowrap; align-items: center; }
-    .modal-row.ral-row label { flex-shrink: 0; }
+    .modal-row.ral-row { flex-wrap: nowrap; align-items: center; gap: 8px; }
+    .modal-row.ral-row label {
+      flex-shrink: 0;
+      width: auto;
+      min-width: 0;
+    }
     #ral-input { flex: 1; min-width: 0; }
     .ral-apply-btn {
       flex-shrink: 0;
@@ -325,22 +308,33 @@
 
     /* Wheel + preview côte à côte, preview s'étend sur toute la hauteur du panneau */
     #modal-body-row { display: flex; gap: 14px; align-items: stretch; }
-    #modal-left-col  { display: flex; flex-direction: column; gap: 14px; flex-shrink: 0; width: 260px; }
+    #modal-left-col  { display: flex; flex-direction: column; gap: 14px; flex-shrink: 0; width: 290px; }
+    #wheel-lightness-row { display: flex; gap: 10px; align-items: stretch; }
     #wheel-wrap { position: relative; width: 260px; height: 260px; flex-shrink: 0; }
     #wheel-canvas, #cursor-canvas { position: absolute; top: 0; left: 0; border-radius: 50%; }
     #cursor-canvas { cursor: crosshair; }
     #preview-col { display: flex; flex-direction: column; gap: 6px; flex: 1; }
 
-    /* Lightness */
-    .modal-row { display: flex; align-items: center; gap: 10px; }
+    /* Lightness vertical slider */
+    .modal-row { display: flex; align-items: center; gap: 10px;   justify-content: space-between;}
     .modal-row label { font-size: 0.72rem; color: #888; width: 75px; flex-shrink: 0; }
     #lightness-slider {
-      flex: 1; -webkit-appearance: none; appearance: none;
-      height: 12px; border-radius: 6px; outline: none; cursor: pointer; border: 1px solid #ddd;
+      -webkit-appearance: none; appearance: none;
+      writing-mode: vertical-lr; direction: rtl;
+      width: 16px; height: 100%; min-height: 200px;
+      border-radius: 8px; outline: none; cursor: pointer; border: 1px solid #ddd;
+      flex-shrink: 0;
     }
     #lightness-slider::-webkit-slider-thumb {
-      -webkit-appearance: none; width: 20px; height: 20px; border-radius: 50%;
+      -webkit-appearance: none; width: 22px; height: 22px; border-radius: 50%;
       background: white; cursor: pointer; border: 2px solid #bbb; box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+    }
+    #lightness-slider::-moz-range-thumb {
+      width: 22px; height: 22px; border-radius: 50%; border: 2px solid #bbb;
+      background: white; cursor: pointer; box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+    }
+    #lightness-slider::-moz-range-track {
+      width: 16px; border-radius: 8px; border: 1px solid #ddd; background: transparent;
     }
 
     /* Inputs */
@@ -349,7 +343,6 @@
       color: #333; padding: 6px 10px; font-family: monospace; font-size: 0.82rem; outline: none;
     }
     .modal-input:focus { border-color: #aaa; }
-    #hex-input { flex: 1; }
     input[type="number"].modal-input { width: 56px; -moz-appearance: textfield; }
     input[type="number"].modal-input::-webkit-inner-spin-button { -webkit-appearance: none; }
 
@@ -377,7 +370,6 @@
 
     /* ─── HEADER ─── */
     #mobile-generate-btn { display: none; }
-    #mobile-back-btn { display: none; }
 
     /* ─── RESPONSIVE : MOBILE VIEWS ─── */
 
@@ -413,15 +405,6 @@
       }
       #mobile-generate-btn:hover { background: #333; }
 
-      /* ── Bouton retour dans les contrôles du nuancier ── */
-      #mobile-back-btn {
-        display: inline-flex; align-items: center; justify-content: center;
-        width: 36px; height: 36px;
-        background: #f5f5f5; border: 1px solid #ddd; border-radius: 8px;
-        color: #555; font-size: 1.1rem; cursor: pointer;
-        transition: background 0.15s;
-      }
-      #mobile-back-btn:hover { background: #eaeaea; }
 
       #swatch-controls { flex-wrap: wrap; }
       #swatch-scroll { overflow-y: auto; }
@@ -448,13 +431,14 @@
       }
       #modal-body-row { flex-direction: column; }
       #modal-left-col { width: 100%; }
+      #wheel-lightness-row { justify-content: center; }
       #wheel-wrap {
-        width: min(260px, 100%); height: min(260px, calc(100vw - 56px));
-        margin: 0 auto;
+        width: min(260px, calc(100vw - 90px)); height: min(260px, calc(100vw - 90px));
       }
       #wheel-canvas, #cursor-canvas {
         width: 100% !important; height: 100% !important;
       }
+      #lightness-slider { min-height: 0; height: auto; }
       #preview-col {
         flex-direction: row; gap: 8px;
         min-height: 60px; max-height: 80px;
@@ -476,6 +460,7 @@
       #result-display-wrap { height: 150px; }
 
       .modal-row label { width: 60px; font-size: 0.68rem; }
+      .modal-row.ral-row label { width: auto; }
       input[type="number"].modal-input { width: 48px; }
 
       .ral-hint { margin-left: 0; }
@@ -498,14 +483,16 @@
 <main>
   <!-- ── LEFT PANEL ── -->
   <aside>
-
-    <div id="colors-list-section">
+    <div class="panel-section">
       <div class="palette-io-row">
         <button id="add-btn" class="io-btn" title="Ajouter une couleur"><svg width="14" height="14" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="9" y1="3" x2="9" y2="15"/><line x1="3" y1="9" x2="15" y2="9"/></svg></button>
         <button type="button" class="io-btn" id="export-palette-btn" title="Enregistrer les couleurs et proportions dans un fichier JSON">Exporter</button>
         <button type="button" class="io-btn" id="import-palette-btn" title="Charger un fichier JSON précédemment exporté">Importer</button>
       </div>
       <input type="file" id="import-palette-input" accept=".json,application/json" hidden>
+    </div>
+
+    <div id="colors-list-section">
       <div id="colors-list">
         <div id="empty-colors">Aucune couleur ajoutée</div>
       </div>
@@ -522,19 +509,12 @@
         <canvas id="layers-canvas" class="result-pane" data-pane="layers" width="1" height="1" aria-label="Lignes horizontales selon les proportions"></canvas>
         <canvas id="sparkle-canvas" class="result-pane" data-pane="sparkle" width="1" height="1" aria-label="Paillettes selon les proportions"></canvas>
       </div>
-      <div id="layers-mix-row" class="hidden">
-        <label for="layers-mix-slider">Fusion entre les lignes</label>
-        <input type="range" id="layers-mix-slider" min="0" max="100" value="0" step="1" title="Intensité du mélange">
-        <span class="layers-mix-val" id="layers-mix-val">0%</span>
-      </div>
-      <div id="result-hex">#ffffff</div>
     </div>
   </aside>
 
   <!-- ── RIGHT PANEL ── -->
   <section>
     <div id="swatch-controls">
-      <button id="mobile-back-btn" title="Réglages"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="2" x2="4" y2="16"/><line x1="9" y1="2" x2="9" y2="16"/><line x1="14" y1="2" x2="14" y2="16"/><circle cx="4" cy="6" r="1.4" fill="currentColor"/><circle cx="9" cy="12" r="1.4" fill="currentColor"/><circle cx="14" cy="8" r="1.4" fill="currentColor"/></svg></button>
       <div class="ctrl-group">
         <span class="ctrl-lbl">Précision</span>
         <select id="steps-sel">
@@ -584,17 +564,12 @@
 
     <div id="modal-body-row">
       <div id="modal-left-col">
-        <div id="wheel-wrap">
-          <canvas id="wheel-canvas" width="260" height="260"></canvas>
-          <canvas id="cursor-canvas" width="260" height="260"></canvas>
-        </div>
-        <div class="modal-row">
-          <label>Luminosité</label>
-          <input type="range" id="lightness-slider" min="1" max="99" value="50">
-        </div>
-        <div class="modal-row">
-          <label>HEX</label>
-          <input type="text" class="modal-input" id="hex-input" value="#ff0000" maxlength="7">
+        <div id="wheel-lightness-row">
+          <div id="wheel-wrap">
+            <canvas id="wheel-canvas" width="260" height="260"></canvas>
+            <canvas id="cursor-canvas" width="260" height="260"></canvas>
+          </div>
+          <input type="range" id="lightness-slider" min="1" max="99" value="50" orient="vertical">
         </div>
         <div class="modal-row">
           <label>RGB</label>
@@ -759,7 +734,6 @@ function refreshWheel() {
 function syncInputs() {
   const rgb = hslToRgb(pH, pS, pL);
   document.getElementById('new-preview').style.background = toHex(rgb);
-  document.getElementById('hex-input').value = toHex(rgb);
   document.getElementById('r-input').value = rgb[0];
   document.getElementById('g-input').value = rgb[1];
   document.getElementById('b-input').value = rgb[2];
@@ -768,7 +742,7 @@ function syncInputs() {
   const mid = toHex(hslToRgb(pH, pS, 0.5));
   const hi = toHex(hslToRgb(pH, pS, 0.98));
   document.getElementById('lightness-slider').style.background =
-    `linear-gradient(to right, ${lo}, ${mid}, ${hi})`;
+    `linear-gradient(to top, ${lo}, ${mid}, ${hi})`;
 }
 
 // ── Wheel mouse interaction ──
@@ -804,15 +778,6 @@ CC.addEventListener('touchend', () => { dragging = false; });
 document.getElementById('lightness-slider').addEventListener('input', e => {
   pL = e.target.value / 100;
   refreshWheel();
-});
-
-document.getElementById('hex-input').addEventListener('change', e => {
-  const rgb = fromHex(e.target.value.trim());
-  if (rgb) {
-    [pH, pS, pL] = rgbToHsl(...rgb);
-    document.getElementById('lightness-slider').value = Math.round(pL * 100);
-    refreshWheel();
-  }
 });
 
 ['r-input', 'g-input', 'b-input'].forEach(id => {
@@ -963,7 +928,6 @@ function renderList() {
     row.innerHTML = `
       <div class="color-row-top">
         <div class="color-swatch" style="background:${hex}" title="Modifier"></div>
-        <span class="color-hex">${hex.toUpperCase()}</span>
         <button class="icon-btn edit-btn" title="Modifier">✎</button>
         <button class="icon-btn remove-btn" title="Supprimer">✕</button>
       </div>
@@ -996,8 +960,6 @@ function refreshResultant() {
   if (palette.length === 0) return;
   const r = cmyMix(palette.map(d => d.color), palette.map(d => d.proportion));
   document.getElementById('result-swatch').style.background = toHex(r);
-  document.getElementById('result-hex').textContent =
-    toHex(r).toUpperCase() + `  (${r.join(', ')})`;
   const mode = getResultViewMode();
   if (mode === 'layers') drawLayersCanvas();
   else if (mode === 'sparkle') drawSparkleCanvas();
@@ -1056,7 +1018,6 @@ function applyImportedPalette(entries) {
   if (palette.length > 0) refreshResultant();
   else {
     document.getElementById('resultant-section').style.display = 'none';
-    document.getElementById('result-hex').textContent = '#ffffff';
   }
 }
 
@@ -1157,39 +1118,6 @@ function setupPreviewCanvas(canvas, wrap) {
   return { ctx: canvas.getContext('2d'), cw, ch, w, h };
 }
 
-function lerpChannel(a, b, t) {
-  return Math.round(a + (b - a) * t);
-}
-function lerpRgb(a, b, t) {
-  if (t <= 0) return a.slice();
-  if (t >= 1) return b.slice();
-  return [
-    lerpChannel(a[0], b[0], t),
-    lerpChannel(a[1], b[1], t),
-    lerpChannel(a[2], b[2], t),
-  ];
-}
-
-/** Mélange chaque ligne avec la moyenne des couches voisines (intensité 0–1). */
-function blendLayerStripes(stripes, mix) {
-  const rows = stripes.length;
-  if (mix <= 0 || rows === 0) return stripes.map(c => c.slice());
-  const out = [];
-  for (let y = 0; y < rows; y++) {
-    const c = stripes[y];
-    const prev = y > 0 ? stripes[y - 1] : c;
-    const next = y < rows - 1 ? stripes[y + 1] : c;
-    const neighborAvg = [
-      (prev[0] + next[0]) / 2,
-      (prev[1] + next[1]) / 2,
-      (prev[2] + next[2]) / 2,
-    ];
-    out.push(lerpRgb(c, neighborAvg, mix));
-  }
-  return out;
-}
-
-/** Lignes horizontales 1 px (CSS), proportions puis ordre aléatoire ; fusion réglable. */
 function drawLayersCanvas() {
   const wrap = document.getElementById('result-display-wrap');
   const canvas = document.getElementById('layers-canvas');
@@ -1199,9 +1127,6 @@ function drawLayersCanvas() {
   const colors = palette.map(d => d.color);
   const props = palette.map(d => d.proportion);
 
-  const mixSlider = document.getElementById('layers-mix-slider');
-  const mix = mixSlider ? Math.min(1, Math.max(0, Number(mixSlider.value) / 100)) : 0;
-
   const rows = h;
   const counts = proportionCounts(rows, props);
   const stripes = [];
@@ -1209,16 +1134,9 @@ function drawLayersCanvas() {
     for (let k = 0; k < counts[i]; k++) stripes.push(colors[i]);
   shuffleInPlace(stripes);
 
-  let rowColors = blendLayerStripes(stripes, mix);
-  // Second passage doux quand la fusion est forte (dégradé plus continu)
-  if (mix > 0.45) {
-    const mix2 = (mix - 0.45) / 0.55 * 0.55;
-    rowColors = blendLayerStripes(rowColors, mix2);
-  }
-
   let py = 0;
   for (let y = 0; y < rows; y++) {
-    const rgb = rowColors[y] || [255, 255, 255];
+    const rgb = stripes[y] || [255, 255, 255];
     ctx.fillStyle = `rgb(${rgb[0]},${rgb[1]},${rgb[2]})`;
     const next = Math.round((y + 1) * (ch / rows));
     const segH = Math.max(1, next - py);
@@ -1350,27 +1268,9 @@ document.querySelectorAll('.result-tab').forEach(btn => {
     document.querySelectorAll('.result-pane').forEach(p => {
       p.classList.toggle('active', p.dataset.pane === mode);
     });
-    const mixRow = document.getElementById('layers-mix-row');
     if (mode === 'layers' || mode === 'sparkle') redrawActivePreview();
-    if (mixRow) {
-      if (mode === 'layers') mixRow.classList.remove('hidden');
-      else mixRow.classList.add('hidden');
-    }
   });
 });
-
-const layersMixSlider = document.getElementById('layers-mix-slider');
-const layersMixVal = document.getElementById('layers-mix-val');
-function updateLayersMixLabel() {
-  if (layersMixVal && layersMixSlider) layersMixVal.textContent = `${layersMixSlider.value}%`;
-}
-if (layersMixSlider) {
-  layersMixSlider.addEventListener('input', () => {
-    updateLayersMixLabel();
-    if (getResultViewMode() === 'layers') drawLayersCanvas();
-  });
-  updateLayersMixLabel();
-}
 
 let _layersResizeObs;
 function initLayersResizeObserver() {
@@ -1392,11 +1292,20 @@ initLayersResizeObserver();
 let selectedCell = null;
 function isMobileLayout() { return window.innerWidth <= 860; }
 
+function updateToggleBtn() {
+  const btn = document.getElementById('mobile-generate-btn');
+  const inSwatch = document.body.classList.contains('mobile-swatch-active');
+  btn.innerHTML = inSwatch
+    ? 'Réglages'
+    : 'Nuancier';
+}
 function showSwatchView() {
   document.body.classList.add('mobile-swatch-active');
+  updateToggleBtn();
 }
 function showPanelView() {
   document.body.classList.remove('mobile-swatch-active');
+  updateToggleBtn();
   hideTooltip();
 }
 
@@ -1423,8 +1332,13 @@ function doGenerate() {
   if (isMobileLayout()) showSwatchView();
 }
 
-document.getElementById('mobile-generate-btn').addEventListener('click', doGenerate);
-document.getElementById('mobile-back-btn').addEventListener('click', showPanelView);
+document.getElementById('mobile-generate-btn').addEventListener('click', () => {
+  if (document.body.classList.contains('mobile-swatch-active')) {
+    showPanelView();
+  } else {
+    doGenerate();
+  }
+});
 document.getElementById('steps-sel').addEventListener('change', () => {
   if (palette.length > 0) doGenerate();
 });
