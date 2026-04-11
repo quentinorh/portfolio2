@@ -433,8 +433,6 @@
         overflow: hidden;
       }
       #colors-list-section { flex: 1; overflow-y: auto; }
-      .site-footer { border-top: none; }
-
       /* ── Section = masquée par défaut sur mobile ── */
       section { display: none !important; }
 
@@ -474,6 +472,9 @@
         transition: background 0.15s;
       }
       #mobile-resultant-toggle:not([hidden]):active { background: #e8e8e8; }
+      body.has-palette:not(.mobile-resultant-panel-open) #mobile-resultant-toggle:not([hidden]) {
+        border-bottom: none;
+      }
       .mobile-resultant-grip {
         display: flex;
         flex-direction: column;
@@ -513,7 +514,6 @@
         opacity: 1;
         pointer-events: auto;
         overflow: visible;
-        border-bottom: 1px solid #e0e0e0;
         transition: max-height 0.35s ease, opacity 0.2s ease, padding 0.2s ease;
       }
     }
