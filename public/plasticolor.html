@@ -352,6 +352,23 @@
     #wheel-wrap { position: relative; width: 260px; height: 260px; flex-shrink: 0; }
     #wheel-canvas, #cursor-canvas { position: absolute; top: 0; left: 0; border-radius: 50%; }
     #cursor-canvas { cursor: crosshair; }
+    #wheel-neutral-swatch {
+      position: absolute;
+      left: 6px;
+      bottom: 6px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #7f7f7f;
+      cursor: pointer;
+      z-index: 4;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    #wheel-neutral-swatch:focus-visible {
+      outline: 2px solid #4a90d9;
+      outline-offset: 2px;
+    }
     #preview-col {
       display: flex;
       flex-direction: column;
@@ -370,19 +387,19 @@
       width: 20px;
       height: 260px;
       box-sizing: border-box;
-      border-radius: 8px; outline: none; cursor: pointer; border: 1px solid #ddd;
+      border-radius: 10px; outline: none; cursor: pointer;
       flex-shrink: 0;
     }
     #lightness-slider::-webkit-slider-thumb {
       -webkit-appearance: none; width: 22px; height: 22px; border-radius: 50%;
-      background: white; cursor: pointer; border: 2px solid #bbb; box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+      background: white; cursor: pointer; border: 2px solid #bbb;
     }
     #lightness-slider::-moz-range-thumb {
-      width: 22px; height: 22px; border-radius: 50%; border: 2px solid #bbb;
-      background: white; cursor: pointer; box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+      width: 22px; height: 22px; border-radius: 50%;
+      background: white; cursor: pointer;
     }
     #lightness-slider::-moz-range-track {
-      width: 16px; border-radius: 8px; border: 1px solid #ddd; background: transparent;
+      width: 16px; border-radius: 10px; background: transparent;
     }
 
     /* Inputs */
@@ -670,7 +687,7 @@
 
     <div id="swatch-scroll">
       <div class="swatch-empty">
-        Ajoutez des couleurs pour voir le nuancier</strong>
+        Ajoutez des couleurs pour voir le nuancier
       </div>
     </div>
 
@@ -709,20 +726,21 @@
           <div id="wheel-wrap">
             <canvas id="wheel-canvas" width="260" height="260"></canvas>
             <canvas id="cursor-canvas" width="260" height="260"></canvas>
+            <button type="button" id="wheel-neutral-swatch" title="Gris neutre (127, 127, 127) — centre de la roue" aria-label="Placer le curseur au centre pour un gris neutre RGB 127"></button>
           </div>
-          <input type="range" id="lightness-slider" min="1" max="99" value="50" orient="vertical">
+          <input type="range" id="lightness-slider" min="0" max="100" value="50" orient="vertical">
         </div>
         <div class="modal-row">
           <label>RGB</label>
-          <input type="number" class="modal-input" id="r-input" min="0" max="255" value="255">
-          <input type="number" class="modal-input" id="g-input" min="0" max="255" value="0">
-          <input type="number" class="modal-input" id="b-input" min="0" max="255" value="0">  
+          <input type="number" class="modal-input" id="r-input" min="0" max="255" value="127">
+          <input type="number" class="modal-input" id="g-input" min="0" max="255" value="127">
+          <input type="number" class="modal-input" id="b-input" min="0" max="255" value="127">  
         </div>
       </div>
       <div id="modal-right-col">
         <div id="preview-col">
           <div id="old-preview" title="Couleur actuelle" style="display:none;"></div>
-          <div id="new-preview" title="Nouvelle couleur" style="background:#ff0000;"></div>
+          <div id="new-preview" title="Nouvelle couleur" style="background:#7f7f7f;"></div>
         </div>
       </div>
       <div class="modal-footer">
@@ -766,7 +784,6 @@ function rgbToHsl(r, g, b) {
   return [h, s, l];
 }
 
-// Mélange soustractif CMY (identique à l'algo Python original)
 function cmyMix(colors, proportions) {
   const total = proportions.reduce((a, b) => a + b, 0);
   if (total === 0) return [255, 255, 255];
@@ -798,6 +815,9 @@ function fromHex(hex) {
 
 function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
 
+const NEUTRAL_GRAY_RGB = 127;
+const NEUTRAL_GRAY_L = NEUTRAL_GRAY_RGB / 255;
+
 // ════════════════════════════════════════════════════════
 // STATE
 // ════════════════════════════════════════════════════════
@@ -805,7 +825,7 @@ function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
 let palette = [];   // [{id, color:[r,g,b], proportion:Number}]
 let uid = 0;
 let editId = null;
-let pH = 0, pS = 1, pL = 0.5;   // color picker HSL state
+let pH = 0, pS = 0, pL = NEUTRAL_GRAY_L;   // color picker HSL state (défaut = gris 127)
 
 // ════════════════════════════════════════════════════════
 // COLOR WHEEL (canvas)
@@ -881,9 +901,9 @@ function syncInputs() {
   document.getElementById('g-input').value = rgb[1];
   document.getElementById('b-input').value = rgb[2];
   // Update lightness slider gradient to reflect current hue/saturation
-  const lo = toHex(hslToRgb(pH, pS, 0.02));
+  const lo = toHex(hslToRgb(pH, pS, 0));
   const mid = toHex(hslToRgb(pH, pS, 0.5));
-  const hi = toHex(hslToRgb(pH, pS, 0.98));
+  const hi = toHex(hslToRgb(pH, pS, 1));
   document.getElementById('lightness-slider').style.background =
     `linear-gradient(to top, ${lo}, ${mid}, ${hi})`;
 }
@@ -917,6 +937,22 @@ function pickFromTouch(e) {
 CC.addEventListener('touchstart', e => { e.preventDefault(); dragging = true; pickFromTouch(e); }, { passive: false });
 CC.addEventListener('touchmove', e => { e.preventDefault(); if (dragging) pickFromTouch(e); }, { passive: false });
 CC.addEventListener('touchend', () => { dragging = false; });
+
+function applyWheelNeutralGray() {
+  pH = 0;
+  pS = 0;
+  pL = NEUTRAL_GRAY_L;
+  document.getElementById('lightness-slider').value = Math.round(pL * 100);
+  refreshWheel();
+}
+
+const wheelNeutralBtn = document.getElementById('wheel-neutral-swatch');
+wheelNeutralBtn.addEventListener('click', e => {
+  e.preventDefault();
+  e.stopPropagation();
+  applyWheelNeutralGray();
+});
+wheelNeutralBtn.addEventListener('mousedown', e => e.stopPropagation());
 
 document.getElementById('lightness-slider').addEventListener('input', e => {
   pL = e.target.value / 100;
@@ -1013,7 +1049,7 @@ function openModal(existingColor, colorId) {
     oldPrev.style.background = toHex(existingColor);
     oldPrev.style.display = 'block';
   } else {
-    pH = 0; pS = 1; pL = 0.5;
+    pH = 0; pS = 0; pL = NEUTRAL_GRAY_L;
     oldPrev.style.display = 'none';
   }
   document.getElementById('lightness-slider').value = Math.round(pL * 100);
@@ -1443,7 +1479,7 @@ function updateToggleBtn() {
   const btn = document.getElementById('mobile-generate-btn');
   const inSwatch = document.body.classList.contains('mobile-swatch-active');
   btn.innerHTML = inSwatch
-    ? 'Réglages'
+    ? 'Couleurs'
     : 'Nuancier';
 }
 function showSwatchView() {
