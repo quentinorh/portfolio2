@@ -1,236 +1,124 @@
-import Link from "next/link";
+import { profile, experiences, skills, education, aside } from "@/content/cv";
 import Header from "@/components/Header";
-import BustViewer3D from "@/components/BustViewer3D";
+import Footer from "@/components/Footer";
+import Portrait from "@/components/Portrait";
+import Button from "@/components/ui/Button";
+import Pill from "@/components/ui/Pill";
+import SectionTitle from "@/components/ui/SectionTitle";
+
+export const metadata = {
+  title: "Parcours · Quentin Orhant",
+  description: profile.tagline,
+};
 
 export default function AboutPage() {
   return (
-    <div className="min-h-screen bg-stone-50">
+    <div className="min-h-screen bg-page">
       <Header />
 
-      <main className="pt-24 pb-16 px-6 lg:px-8">
-        <div className="mx-auto max-w-5xl">
-          {/* Hero */}
-          <div className="grid gap-12 lg:grid-cols-[1fr_2fr] lg:gap-16 mb-16">
-            <div className="flex flex-col items-center lg:items-start">
-              <BustViewer3D />
-              <div className="text-center lg:text-left">
-                <h1 className="text-2xl font-semibold text-stone-900 mb-6 mt-6">
-                  Quentin Orhant
-                </h1>
-                <div className="flex flex-col items-center lg:items-start gap-3">
-                  <a
-                    href="mailto:quentin.orhant@mailo.fr"
-                    className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-accent text-white text-sm font-medium hover:bg-accent/90 transition-colors"
-                  >
-                    quentin.orhant@mailo.fr
-                  </a>
-                  <a
-                    href="tel:0676544311"
-                    className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-stone-200 text-stone-700 text-sm font-medium hover:bg-stone-200 transition-colors"
-                  >
-                    06 76 54 43 11
-                  </a>
-                </div>
-              </div>
-            </div>
-
-            <div className="flex flex-col justify-center">
-              <p className="text-lg text-stone-600 leading-relaxed mb-6">
-                Maker et développeur freelance basé en Bretagne, je mets en avant
-                une approche éthique et écologique dans tous mes projets.
-              </p>  
-              <p className="text-lg text-stone-600 leading-relaxed  mb-6">
-                Chaque projet est le fruit d'une réflexion sur les enjeux environnementaux actuels. 
-                Découvrez mes réalisations allant du recyclage des plastiques à la fabrication d’une balise pour les tortues marines.
-              </p>
-              <p className="text-lg text-stone-600 leading-relaxed">
-                Explorez mes travaux qui fusionnent art, science et technologie pour un futur plus durable. 
-              </p>
-            </div>
+      {/* En-tête du CV */}
+      <header className="border-b border-ink bg-paper px-6 pt-28 pb-12 md:pt-36 md:pb-16 lg:px-8">
+        <div className="mx-auto grid max-w-7xl gap-10 md:grid-cols-[1fr_auto] md:items-center md:gap-16">
+          <div className="p-3 md:order-last">
+            <Portrait size={180} priority />
           </div>
 
-          {/* Sections */}
-          <div className="grid gap-8 lg:grid-cols-2">
-            {/* Expériences */}
-            <div className="bg-white rounded-2xl border border-stone-200 p-8">
-              <h2 className="flex items-center gap-3 text-sm font-medium uppercase tracking-wider text-accent mb-6">
-                <span className="w-8 h-8 rounded-full bg-accent-light flex items-center justify-center">
-                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-                  </svg>
-                </span>
-                Expériences
-              </h2>
-
-              <div className="space-y-6">
-                <div className="border-l-2 border-accent/30 pl-4">
-                  <span className="text-xs font-medium text-accent uppercase tracking-wider">
-                    2013 - Aujourd&apos;hui
-                  </span>
-                  <h3 className="text-base font-medium text-stone-900 mt-1">
-                    Maker / Développeur freelance
-                  </h3>
-                  <p className="text-sm text-stone-500 mt-1">
-                    Prototypage, programmation, créations artistiques, médiation et ateliers.
-                  </p>
-                </div>
-
-                <div className="border-l-2 border-stone-200 pl-4">
-                  <span className="text-xs font-medium text-stone-400 uppercase tracking-wider">
-                    2019 - 2022
-                  </span>
-                  <h3 className="text-base font-medium text-stone-900 mt-1">
-                    Coordinateur / Fabmanager
-                  </h3>
-                  <p className="text-sm text-stone-500 mt-1">
-                    Création et coordination de L&apos;Atelier Commun. Tiers-lieu associatif dédié 
-                    à l&apos;écologie et au réemploi.
-                  </p>
-                </div>
-
-                <div className="border-l-2 border-stone-200 pl-4">
-                  <span className="text-xs font-medium text-stone-400 uppercase tracking-wider">
-                    2011 - 2013
-                  </span>
-                  <h3 className="text-base font-medium text-stone-900 mt-1">
-                    Animateur / Médiateur scientifique
-                  </h3>
-                  <p className="text-sm text-stone-500 mt-1">
-                    Animation et accompagnement des groupes à L&apos;Espace des sciences de Rennes.
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            {/* Formation & Compétences */}
-            <div className="space-y-8">
-              {/* Formations */}
-              <div className="bg-white rounded-2xl border border-stone-200 p-8">
-                <h2 className="flex items-center gap-3 text-sm font-medium uppercase tracking-wider text-accent mb-6">
-                  <span className="w-8 h-8 rounded-full bg-accent-light flex items-center justify-center">
-                    <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 14l9-5-9-5-9 5 9 5z" />
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
-                    </svg>
-                  </span>
-                  Formations
-                </h2>
-
-                <div className="space-y-4">
-                  <div className="flex items-start gap-4">
-                    <span className="text-sm font-semibold text-accent whitespace-nowrap">
-                      2022
-                    </span>
-                    <div>
-                      <h3 className="text-sm font-medium text-stone-900">
-                        Bootcamp Développeur Web
-                      </h3>
-                      <p className="text-sm text-stone-500">Le Wagon Rennes</p>
-                    </div>
-                  </div>
-
-                  <div className="flex items-start gap-4">
-                    <span className="text-sm font-semibold text-stone-400 whitespace-nowrap">
-                      2011
-                    </span>
-                    <div>
-                      <h3 className="text-sm font-medium text-stone-900">
-                        Licence géo & aménagement
-                      </h3>
-                      <p className="text-sm text-stone-500">Université Rennes 2</p>
-                    </div>
-                  </div>
-
-                  <div className="flex items-start gap-4">
-                    <span className="text-sm font-semibold text-stone-400 whitespace-nowrap">
-                      2010
-                    </span>
-                    <div>
-                      <h3 className="text-sm font-medium text-stone-900">
-                        Licence énergie environnement
-                      </h3>
-                      <p className="text-sm text-stone-500">Université de Clermont-Ferrand</p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Compétences */}
-              <div className="bg-white rounded-2xl border border-stone-200 p-8">
-                <h2 className="flex items-center gap-3 text-sm font-medium uppercase tracking-wider text-accent mb-6">
-                  <span className="w-8 h-8 rounded-full bg-accent-light flex items-center justify-center">
-                    <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
-                    </svg>
-                  </span>
-                  Compétences
-                </h2>
-
-                <div className="flex flex-wrap gap-2">
-                  {[
-                    "Fabrication numérique",
-                    "Low-tech",
-                    "Éco-conception",
-                    "Programmation",
-                    "Prototypage",
-                    "Design d'objets",
-                    "Design graphique",
-                    "Gestion de projet",
-                    "Médiation",
-                    "Facilitation",
-                  ].map((skill) => (
-                    <span
-                      key={skill}
-                      className="px-3 py-1.5 text-sm rounded-full bg-stone-100 text-stone-700"
-                    >
-                      {skill}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Technologies */}
-          <div className="mt-8 bg-white rounded-2xl border border-stone-200 p-8">
-            <h2 className="flex items-center gap-3 text-sm font-medium uppercase tracking-wider text-accent mb-6">
-              <span className="w-8 h-8 rounded-full bg-accent-light flex items-center justify-center">
-                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
-                </svg>
-              </span>
-              Langages et outils
-            </h2>
-            <div className="flex flex-wrap gap-2">
-              {[
-                // Langages
-                "Python",
-                "TypeScript",
-                // Frameworks & backend
-                "React",
-                "Next.js",
-                "Node.js",
-                "Tailwind",
-                "Three.js",
-                // CMS
-                "WordPress",
-                // Design
-                "Figma",
-                // Maker & CAO
-                "Arduino",
-                "Fusion 360",
-              ].map((tech) => (
-                <span
-                  key={tech}
-                  className="px-3 py-1.5 text-sm font-medium rounded-full bg-stone-100 text-stone-700 hover:bg-stone-200 transition-colors"
-                >
-                  {tech}
-                </span>
-              ))}
+          <div className="min-w-0">
+            <h1 className="font-display text-5xl leading-[0.95] text-ink md:text-7xl">
+              {profile.name}
+            </h1>
+            <p className="mt-4 font-mono text-base text-accent md:text-lg">
+              {profile.roles.join(" · ")}
+            </p>
+            <p className="mt-6 max-w-3xl text-ink-soft">{profile.intro}</p>
+            <div className="mt-8">
+              <Button href={profile.cvPdf} variant="outline" download>
+                Télécharger le CV
+              </Button>
             </div>
           </div>
         </div>
+      </header>
+
+      <main className="px-6 lg:px-8">
+        <div className="mx-auto grid max-w-7xl gap-16 py-16 md:py-20 lg:grid-cols-[2fr_1fr] lg:gap-0">
+          {/* Colonne gauche : expériences */}
+          <section className="min-w-0 lg:pr-12">
+            <SectionTitle title="Expériences" index={1} />
+            <ol className="mt-8 space-y-8">
+              {experiences.map((exp) => (
+                <li
+                  key={`${exp.period}-${exp.title}`}
+                  className="grid grid-cols-[7rem_1fr] items-baseline gap-x-4"
+                >
+                  <span className="font-mono text-sm text-accent">{exp.period}</span>
+                  <div className="min-w-0">
+                    <h3 className="font-bold text-ink">{exp.title}</h3>
+                    {exp.org && <p className="mt-0.5 text-sm text-muted">{exp.org}</p>}
+                    <ul className="dash-list mt-3 space-y-1 text-ink-soft">
+                      {exp.items.map((item) =>
+                        typeof item === "string" ? (
+                          <li key={item}>{item}</li>
+                        ) : (
+                          <li key={item.text}>
+                            {item.text}
+                            <span className="text-muted"> – {item.org}</span>
+                          </li>
+                        ),
+                      )}
+                    </ul>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </section>
+
+          {/* Colonne droite, séparée par un filet pointillé comme sur le CV */}
+          <div className="min-w-0 space-y-16 lg:border-l lg:border-dashed lg:border-accent lg:pl-12">
+            <section>
+              <SectionTitle title="Compétences" index={2} />
+              <dl className="mt-8 space-y-4">
+                {skills.map((skill) => (
+                  <div key={skill.title}>
+                    <dt className="font-bold text-ink">{skill.title}</dt>
+                    <dd className="mt-0.5 text-sm text-ink-soft">{skill.text}</dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+
+            <section>
+              <SectionTitle title="Formation" index={3} />
+              <ul className="mt-8 space-y-4">
+                {education.map((edu) => (
+                  <li key={edu.title}>
+                    <div className="flex items-baseline justify-between gap-4">
+                      <span className="font-bold text-ink">{edu.title}</span>
+                      <span className="font-mono text-sm text-accent">{edu.year}</span>
+                    </div>
+                    {edu.place && (
+                      <p className="mt-0.5 font-mono text-xs text-muted">{edu.place}</p>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </section>
+
+            <section>
+              <SectionTitle title="À côté" index={4} />
+              <ul className="mt-8 flex flex-wrap gap-2">
+                {aside.map((entry) => (
+                  <li key={entry}>
+                    <Pill>{entry}</Pill>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          </div>
+        </div>
       </main>
+
+      <Footer />
     </div>
   );
 }
