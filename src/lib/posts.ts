@@ -72,6 +72,9 @@ export async function getPosts() {
     slug: post.slug,
     draft: post.draft,
     featured: post.featured,
+    structure: post.structure,
+    role: post.role,
+    date: post.date,
     photoKey:
       coverByPostId.get(post.id) ||
       firstGalleryPhotoByPostId.get(post.id) ||

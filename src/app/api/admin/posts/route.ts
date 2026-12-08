@@ -100,6 +100,8 @@ export async function POST(request: NextRequest) {
         featured: validatedData.featured ?? false,
         slug: validatedData.slug || null,
         alt_text: validatedData.alt_text || null,
+        structure: validatedData.structure || null,
+        role: validatedData.role || null,
         order_number: nextOrder,
       },
     });

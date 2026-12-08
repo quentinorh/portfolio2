@@ -37,6 +37,18 @@ export const postSchema = z.object({
       (val) => !val || !isNaN(Date.parse(val)),
       "Format de date invalide"
     ),
+  structure: z
+    .string()
+    .max(200, "La structure ne peut pas dépasser 200 caractères")
+    .optional()
+    .nullable()
+    .transform((val) => val === "" ? null : val),
+  role: z
+    .string()
+    .max(200, "Le rôle ne peut pas dépasser 200 caractères")
+    .optional()
+    .nullable()
+    .transform((val) => val === "" ? null : val),
   draft: z.boolean().optional().default(true),
   featured: z.boolean().optional().default(false),
   alt_text: z

@@ -155,6 +155,8 @@ export async function PUT(
         ...(validatedData.featured !== undefined && { featured: validatedData.featured }),
         ...(validatedData.slug !== undefined && { slug: validatedData.slug }),
         ...(validatedData.alt_text !== undefined && { alt_text: validatedData.alt_text }),
+        ...(validatedData.structure !== undefined && { structure: validatedData.structure }),
+        ...(validatedData.role !== undefined && { role: validatedData.role }),
         ...(validatedData.order_number !== undefined && { order_number: validatedData.order_number }),
         updated_at: new Date(),
       },

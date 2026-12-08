@@ -25,6 +25,8 @@ interface Post {
   featured: boolean;
   slug: string | null;
   alt_text: string | null;
+  structure: string | null;
+  role: string | null;
   photos?: Photo[];
   cover?: Photo | null;
   tags?: string[];

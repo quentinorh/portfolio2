@@ -16,6 +16,8 @@ interface Post {
   featured: boolean;
   slug: string | null;
   alt_text: string | null;
+  structure: string | null;
+  role: string | null;
   photos?: Photo[];
   cover?: CoverImage | null;
   tags?: string[];
@@ -42,6 +44,8 @@ export default function PostForm({
     script: post?.script || "",
     date: post?.date ? post.date.split("T")[0] : "",
     alt_text: post?.alt_text || "",
+    structure: post?.structure || "",
+    role: post?.role || "",
     draft: post?.draft ?? true,
     featured: post?.featured ?? false,
     tags: post?.tags || [] as string[],
@@ -199,6 +203,42 @@ export default function PostForm({
             value={formData.date}
             onChange={handleChange}
             className="px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#219CB8] focus:border-transparent"
+          />
+        </div>
+
+        {/* Structure (pour qui) */}
+        <div>
+          <label
+            htmlFor="structure"
+            className="block text-sm font-medium text-[#2D2D2D] mb-2"
+          >
+            Structure (pour qui)
+          </label>
+          <input
+            id="structure"
+            name="structure"
+            type="text"
+            value={formData.structure}
+            onChange={handleChange}
+            className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#219CB8] focus:border-transparent"
+          />
+        </div>
+
+        {/* Rôle */}
+        <div>
+          <label
+            htmlFor="role"
+            className="block text-sm font-medium text-[#2D2D2D] mb-2"
+          >
+            Rôle
+          </label>
+          <input
+            id="role"
+            name="role"
+            type="text"
+            value={formData.role}
+            onChange={handleChange}
+            className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#219CB8] focus:border-transparent"
           />
         </div>
 
