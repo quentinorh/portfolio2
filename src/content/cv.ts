@@ -47,7 +47,7 @@ export const services: Service[] = [
   {
     title: "Prototyper",
     tags: "PCB · firmware · boîtier",
-    text: "du cahier des charges à l'objet : électronique, PCB, firmware, boîtier, documentation.",
+    text: "du cahier des charges à l’objet : électronique, PCB, firmware, boîtier, documentation.",
   },
   {
     title: "Développer",
