@@ -50,8 +50,8 @@ export default function ScrambleText({
     <span className={`relative inline-block ${className}`}>
       <span className="sr-only">{text}</span>
       {/* Texte final invisible : réserve la largeur et la hauteur */}
-      <span aria-hidden="true" className="invisible">{text}</span>
-      <span aria-hidden="true" className="absolute inset-0">{shown}</span>
+      <span aria-hidden="true" className="invisible whitespace-nowrap">{text}</span>
+      <span aria-hidden="true" className="absolute inset-0 whitespace-nowrap">{shown}</span>
     </span>
   );
 }
