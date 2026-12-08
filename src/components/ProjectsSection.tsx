@@ -36,17 +36,14 @@ export default function ProjectsSection({ posts, tags, initialTag }: ProjectsSec
 
   return (
     <>
-      <SectionTitle
-        title={sectionTitle}
-        action={
-          <span className="font-mono text-[13px] whitespace-nowrap text-muted">
-            {displayedPosts.length} projet{displayedPosts.length > 1 ? "s" : ""}
-          </span>
-        }
-      />
+      <SectionTitle title={sectionTitle} />
 
       <div className="mt-6 flex flex-wrap items-center gap-2">
-        <Pill onClick={handleAllClick} variant={selectedTag ? "default" : "ink"}>
+        <Pill
+          onClick={handleAllClick}
+          variant={selectedTag ? "default" : "ink"}
+          pressed={selectedTag === null}
+        >
           Tous
         </Pill>
         {tags.map((tag) => (
@@ -54,6 +51,7 @@ export default function ProjectsSection({ posts, tags, initialTag }: ProjectsSec
             key={tag}
             onClick={() => handleTagClick(tag)}
             variant={selectedTag === tag ? "accent" : "default"}
+            pressed={selectedTag === tag}
           >
             {tag}
           </Pill>

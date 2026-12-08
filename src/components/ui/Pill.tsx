@@ -7,6 +7,8 @@ type PillProps = {
   onClick?: () => void;
   variant?: "default" | "ink" | "accent";
   active?: boolean;
+  /** Bouton bascule : expose aria-pressed, indépendamment du rendu visuel (variant). */
+  pressed?: boolean;
 };
 
 const variants = {
@@ -21,6 +23,7 @@ export default function Pill({
   onClick,
   variant = "default",
   active = false,
+  pressed,
 }: PillProps) {
   const interactive = href !== undefined || onClick !== undefined;
   const tone = active ? variants.ink : variants[variant];
@@ -37,7 +40,7 @@ export default function Pill({
   }
   if (onClick) {
     return (
-      <button type="button" onClick={onClick} aria-pressed={active} className={className}>
+      <button type="button" onClick={onClick} aria-pressed={pressed} className={className}>
         {children}
       </button>
     );
