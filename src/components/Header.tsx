@@ -19,6 +19,7 @@ export default function Header() {
         <div className="flex h-16 items-center justify-between">
           <Link
             href="/"
+            aria-label="Quentin Orhant, accueil"
             className="flex items-center gap-3 hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
             <Image
