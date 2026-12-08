@@ -7,7 +7,7 @@ export type ProjectMetaInput = {
 function toYear(date: Date | string | null | undefined): string | null {
   if (!date) return null;
   const parsed = date instanceof Date ? date : new Date(date);
-  return Number.isNaN(parsed.getTime()) ? null : String(parsed.getFullYear());
+  return Number.isNaN(parsed.getTime()) ? null : String(parsed.getUTCFullYear());
 }
 
 export function formatProjectMeta(input: ProjectMetaInput): string | null {

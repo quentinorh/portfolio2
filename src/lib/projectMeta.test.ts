@@ -13,6 +13,10 @@ describe("formatProjectMeta", () => {
   it("renvoie null quand rien n'est renseigné", () => {
     expect(formatProjectMeta({})).toBeNull();
   });
+  it("lit l'année en UTC (pas de décalage selon le fuseau)", () => {
+    expect(formatProjectMeta({ date: "2026-01-01T00:00:00.000Z" })).toBe("2026");
+    expect(formatProjectMeta({ date: "2025-12-31T23:30:00.000Z" })).toBe("2025");
+  });
   it("ignore une date invalide", () => {
     expect(formatProjectMeta({ structure: "X", date: "pas une date" })).toBe("X");
   });
