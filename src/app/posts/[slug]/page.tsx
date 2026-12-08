@@ -126,7 +126,7 @@ export default async function PostPage({
                 <div className="mb-8">
                   <Link
                     href="/projets"
-                    className="mb-6 inline-block font-mono text-sm text-accent hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                    className="mb-6 inline-block font-mono text-sm text-ink underline underline-offset-4 hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                   >
                     ← Tous les projets
                   </Link>
@@ -171,7 +171,7 @@ export default async function PostPage({
                             href={url}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="font-mono text-accent hover:underline break-all text-sm"
+                            className="font-mono text-sm break-all text-ink underline underline-offset-4 hover:text-accent"
                           >
                             {url}
                           </a>

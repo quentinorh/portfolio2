@@ -22,7 +22,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: "Quentin Orhant · Fabmanager, maker et développeur",
   description: "Maker autodidacte issu de l’écosystème des fablabs rennais, j’ai été coordinateur et fabmanager de L’Atelier Commun, un atelier associatif dédié à l’écologie et au réemploi.",
-  keywords: ["maker", "développeur", "freelance", "écologie", "numérique", "low-tech", "prototypage", "Bretagne"],
+  keywords: ["fabmanager", "maker", "développeur", "freelance", "écologie", "numérique", "low-tech", "prototypage", "Bretagne"],
   authors: [{ name: "Quentin Orhant" }],
   creator: "Quentin Orhant",
   openGraph: {

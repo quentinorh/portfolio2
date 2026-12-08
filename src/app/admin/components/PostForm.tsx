@@ -313,7 +313,7 @@ export default function PostForm({
             <label htmlFor="featured" className="text-sm text-[#2D2D2D]">
               <span className="font-medium">Mettre en avant</span>
               <span className="text-gray-500 ml-1">
-                (afficher dans "Projets sélectionnés")
+                (afficher dans « Réalisations » sur l’accueil)
               </span>
             </label>
           </div>
