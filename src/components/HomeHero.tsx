@@ -12,7 +12,10 @@ export default function HomeHero() {
   const phoneHref = `tel:${profile.phone.replace(/\s/g, "")}`;
 
   return (
-    <section className="border-b border-ink bg-paper px-6 pt-28 pb-12 md:pt-36 md:pb-16 lg:px-8">
+    <section
+      aria-labelledby="home-hero-title"
+      className="border-b border-ink bg-paper px-6 pt-28 pb-12 md:pt-36 md:pb-16 lg:px-8"
+    >
       <div className="mx-auto grid max-w-7xl gap-10 md:grid-cols-[1fr_auto] md:items-center md:gap-16">
         {/* Portrait : au-dessus du texte sur mobile, à droite à partir de md */}
         <div className="p-3 md:order-last">
@@ -25,7 +28,10 @@ export default function HomeHero() {
         </div>
 
         <div className="min-w-0">
-          <h1 className="font-display text-5xl leading-[0.95] text-ink md:text-7xl">
+          <h1
+            id="home-hero-title"
+            className="font-display text-5xl leading-[0.95] text-ink md:text-7xl"
+          >
             {profile.name}
           </h1>
           <p className="mt-4 font-mono text-base text-accent md:text-lg">
