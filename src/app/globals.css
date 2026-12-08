@@ -19,7 +19,7 @@
   --color-muted: var(--muted);
   --color-accent: var(--accent);
   --font-sans: var(--font-inter), system-ui, -apple-system, sans-serif;
-  --font-mono: var(--font-mono), ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --font-mono: var(--font-jetbrains), ui-monospace, "SFMono-Regular", Menlo, monospace;
 }
 
 /* Titres « Display » du CV : Inter 800, axe opsz, interlettrage serré */
@@ -130,7 +130,7 @@ body {
 }
 
 .prose code {
-  font-family: var(--font-mono), ui-monospace, monospace;
+  font-family: var(--font-jetbrains), ui-monospace, monospace;
   background: var(--card);
   padding: 0.2em 0.4em;
   border-radius: 0.25rem;
