@@ -14,8 +14,10 @@ export default function SectionTitle({
   action,
 }: SectionTitleProps) {
   return (
-    <div className="flex items-baseline gap-4">
-      <Tag className="font-display text-2xl text-ink sm:text-3xl">
+    // flex-wrap : sous sm, l'action passe sur sa propre ligne (évite le débordement à 375px) ;
+    // le filet garde sa largeur minimale à côté du titre.
+    <div className="flex flex-wrap items-baseline gap-x-4 gap-y-2">
+      <Tag className="min-w-0 font-display text-2xl break-words text-ink sm:text-3xl">
         {title}
         {index !== undefined && (
           <span className="ml-3 font-mono text-sm font-normal text-accent">
@@ -27,7 +29,7 @@ export default function SectionTitle({
         aria-hidden="true"
         className="min-w-8 flex-1 self-center border-t border-dashed border-accent"
       />
-      {action}
+      {action && <div className="w-full sm:w-auto">{action}</div>}
     </div>
   );
 }
