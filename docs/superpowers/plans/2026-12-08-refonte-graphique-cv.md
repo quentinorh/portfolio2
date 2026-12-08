@@ -61,7 +61,7 @@
 
 ---
 
-### Tâche 1 : Vitest et helpers d'affichage des projets
+### Task 1: Vitest et helpers d'affichage des projets
 
 **Fichiers :**
 - Créer : `vitest.config.ts`, `src/lib/projectMeta.ts`, `src/lib/projectMeta.test.ts`
@@ -120,7 +120,7 @@ describe("selectFeatured", () => {
 
 ---
 
-### Tâche 2 : champs `structure` et `role` sur les projets
+### Task 2: champs `structure` et `role` sur les projets
 
 **Fichiers :**
 - Modifier :
@@ -176,7 +176,7 @@ describe("postSchema structure/role", () => {
 
 ---
 
-### Tâche 3 : thème du CV (couleurs, polices, prose, métadonnées)
+### Task 3: thème du CV (couleurs, polices, prose, métadonnées)
 
 **Fichiers :**
 - Modifier : `src/app/globals.css`, `src/app/layout.tsx`
@@ -202,7 +202,7 @@ describe("postSchema structure/role", () => {
 
 ---
 
-### Tâche 4 : composants communs et animation de lettres
+### Task 4: composants communs et animation de lettres
 
 **Fichiers :**
 - Créer :
@@ -248,7 +248,7 @@ describe("postSchema structure/role", () => {
 
 ---
 
-### Tâche 5 : textes du CV
+### Task 5: textes du CV
 
 **Fichiers :**
 - Créer : `src/content/cv.ts`
@@ -276,7 +276,7 @@ export const aside: string[];                                                   
 
 ---
 
-### Tâche 6 : accueil « Profil + savoir-faire »
+### Task 6: accueil « Profil + savoir-faire »
 
 **Fichiers :**
 - Créer : `src/components/HomeHero.tsx`
@@ -316,7 +316,7 @@ export const aside: string[];                                                   
 
 ---
 
-### Tâche 7 : page Projets
+### Task 7: page Projets
 
 **Fichiers :**
 - Modifier : `src/app/projets/page.tsx`, `src/components/ProjectsSection.tsx`
@@ -338,7 +338,7 @@ export const aside: string[];                                                   
 
 ---
 
-### Tâche 8 : page projet
+### Task 8: page projet
 
 **Fichiers :**
 - Modifier : `src/app/posts/[slug]/page.tsx`
@@ -359,7 +359,7 @@ export const aside: string[];                                                   
 
 ---
 
-### Tâche 9 : page Parcours (`/about`) et retrait du buste 3D
+### Task 9: page Parcours (`/about`) et retrait du buste 3D
 
 **Fichiers :**
 - Modifier : `src/app/about/page.tsx`, `package.json`
@@ -386,7 +386,7 @@ export const aside: string[];                                                   
 
 ---
 
-### Tâche 10 : page Contact
+### Task 10: page Contact
 
 **Fichiers :**
 - Modifier : `src/app/contact/page.tsx`
@@ -405,7 +405,7 @@ export const aside: string[];                                                   
 
 ---
 
-### Tâche 11 : vérification finale et PR
+### Task 11: vérification finale et PR
 
 - [ ] **Étape 1 : lancer les vérifications.** `npm test && npm run lint && npm run build`. Résultat attendu : tout passe.
 - [ ] **Étape 2 : passe visuelle.**
