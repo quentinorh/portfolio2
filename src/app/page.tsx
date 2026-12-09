@@ -84,6 +84,12 @@ export default async function HomePage() {
                     />
                   ))}
                 </div>
+                {/* Sur mobile, le lien du titre devient un bouton sous la section */}
+                <div className="mt-8 flex justify-center sm:hidden">
+                  <Button href="/projets" variant="outline">
+                    Tous les projets
+                  </Button>
+                </div>
               </section>
             )}
 
@@ -112,6 +118,11 @@ export default async function HomePage() {
                   </li>
                 ))}
               </ol>
+              <div className="mt-8 flex justify-center sm:hidden">
+                <Button href="/about" variant="outline">
+                  Parcours complet
+                </Button>
+              </div>
             </section>
 
             {/* Appel à l'action */}
@@ -137,9 +148,6 @@ export default async function HomePage() {
               <div className="flex flex-col items-start gap-4 md:items-end">
                 <div className="flex flex-wrap gap-3">
                   <Button href="/contact">Me contacter</Button>
-                  <Button href="/projets" variant="outline">
-                    Voir les projets
-                  </Button>
                 </div>
               </div>
             </section>

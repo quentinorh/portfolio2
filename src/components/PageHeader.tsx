@@ -32,7 +32,12 @@ export default function PageHeader({
   const text = (
     <div className="min-w-0">
       <div className="flex items-center justify-between gap-4">
-        <h1 id={titleId} className="font-display text-5xl leading-[0.95] text-ink md:text-7xl">
+        <h1
+          id={titleId}
+          className={`font-display leading-[0.95] text-ink md:text-7xl ${
+            asideMobile ? "text-4xl sm:text-5xl" : "text-5xl"
+          }`}
+        >
           {title}
         </h1>
         {asideMobile && <div className="shrink-0 p-2.5 md:hidden">{asideMobile}</div>}

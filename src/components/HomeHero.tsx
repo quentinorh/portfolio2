@@ -27,7 +27,7 @@ export default function HomeHero() {
           <div className="flex items-center justify-between gap-4">
             <h1
               id="home-hero-title"
-              className="font-display text-5xl leading-[0.95] text-ink md:text-7xl"
+              className="font-display text-4xl leading-[0.95] text-ink sm:text-5xl md:text-7xl"
             >
               {profile.name}
             </h1>
@@ -42,9 +42,6 @@ export default function HomeHero() {
 
           <div className="mt-8 flex flex-wrap gap-3">
             <Button href="/contact">Me contacter</Button>
-            <Button href="/projets" variant="outline">
-              Voir les projets
-            </Button>
           </div>
 
           <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-1 font-mono text-sm text-ink-soft">
