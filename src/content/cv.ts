@@ -25,34 +25,34 @@ export const profile: {
   cvPdf: "/cv-quentin-orhant.pdf";
 } = {
   name: "Quentin Orhant",
-  roles: ["Fabmanager", "Maker", "Développeur"],
+  roles: ["Maker", "Développeur"],
   tagline:
-    "Je conçois, fabrique et transmets, de l’atelier jusqu’au code, avec une approche d’éco-conception.",
+    "Je conçois des projets à l’intersection du faire et du code, avec une approche low-tech et responsable. Je suis disponible pour des projets de prototypage, programmation, médiation et créations artistiques.",
   intro:
     "Maker autodidacte issu de l’écosystème des fablabs rennais, j’ai été coordinateur et fabmanager de L’Atelier Commun, un atelier associatif dédié à l’écologie et au réemploi. Depuis 2023, en tant qu’indépendant, j’accompagne de manière collaborative des structures variées dans leurs projets : d’une balise pour l’étude des tortues marines à un dispositif qui transforme l’activité bioélectrique d’un arbre en musique. À partir du cahier des charges jusqu’au produit fini, je conçois, fabrique et transmets, en mêlant outils traditionnels et numériques, avec toujours une approche d’éco-conception : choix des matériaux, réparabilité, sobriété technique et réemploi.",
   phone: "06 76 54 43 11",
   email: "quentin.orhant@mailo.fr",
   site: "quentino.io",
-  location: "Saint-Germain-sur-Ille (35)",
+  location: "Rennes (35)",
   cvPdf: "/cv-quentin-orhant.pdf",
 };
 
 // 3 cartes « Ce que je fais », dans l’ordre de la spec.
 export const services: Service[] = [
   {
-    title: "Faire vivre un atelier",
-    tags: "fabmanager · machines · formation",
-    text: "gestion de lieu, machines (impression 3D, découpe laser, CNC), formation et accueil des publics.",
-  },
-  {
     title: "Prototyper",
     tags: "PCB · firmware · boîtier",
-    text: "du cahier des charges à l’objet : électronique, PCB, firmware, boîtier, documentation.",
+    text: "conception et fabrication d’outils et prototypes pour des chercheurs, artisans, artistes, institutions et associations.",
   },
   {
     title: "Développer",
     tags: "web · Next.js · Python",
-    text: "sites et outils web, Python/MicroPython, TypeScript, React, Next.js.",
+    text: "sites web, applications et outils sur mesure, du programme embarqué à l’interface, pensés pour être sobres, accessibles et faciles à maintenir.",
+  },
+  {
+    title: "Animer",
+    tags: "médiation · ateliers · hackathons",
+    text: "médiation, formations, ateliers, hackathons, enfants et adultes, publics à besoins spécifiques.",
   },
 ];
 

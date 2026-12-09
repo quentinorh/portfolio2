@@ -15,9 +15,6 @@ export default function Footer() {
           <li>
             <a href={`mailto:${profile.email}`} className={link}>{profile.email}</a>
           </li>
-          <li>
-            <a href={`https://${profile.site}`} className={link}>{profile.site}</a>
-          </li>
           <li>{profile.location}</li>
         </ul>
       </div>

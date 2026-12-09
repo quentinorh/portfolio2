@@ -7,6 +7,7 @@ import HomeHero from "@/components/HomeHero";
 import Footer from "@/components/Footer";
 import ProjectCard from "@/components/ProjectCard";
 import SectionTitle from "@/components/ui/SectionTitle";
+import Button from "@/components/ui/Button";
 
 export const revalidate = 60;
 
@@ -27,16 +28,18 @@ export default async function HomePage() {
   }
 
   const featured = selectFeatured(posts);
+  // La numérotation suit les sections affichées (Réalisations est masquée sans projets).
+  const parcoursIndex = featured.length > 0 ? 3 : 2;
 
   return (
-    <div className="min-h-screen bg-page">
+    <div className="flex min-h-screen flex-col bg-page">
       <Header />
 
-      <main>
+      <main className="flex-1">
         <HomeHero />
 
         <div className="px-6 lg:px-8">
-          <div className="mx-auto max-w-7xl space-y-20 py-16 md:space-y-24 md:py-20">
+          <div className="mx-auto max-w-7xl space-y-16 py-12 md:space-y-20 md:py-14">
             {/* Ce que je fais */}
             <section>
               <SectionTitle title="Ce que je fais" index={1} />
@@ -86,8 +89,16 @@ export default async function HomePage() {
 
             {/* Parcours */}
             <section>
-              <SectionTitle title="Parcours" index={3} />
-              <ol className="mt-8 divide-y divide-dashed divide-ink/20 border-y border-ink">
+              <SectionTitle
+                title="Parcours"
+                index={parcoursIndex}
+                action={
+                  <Link href="/about" className={monoLink}>
+                    Parcours complet →
+                  </Link>
+                }
+              />
+              <ol className="mt-8 divide-y divide-dashed divide-ink/20 border-y border-dashed border-ink">
                 {experiences.map((exp) => (
                   <li
                     key={`${exp.period}-${exp.title}`}
@@ -101,10 +112,35 @@ export default async function HomePage() {
                   </li>
                 ))}
               </ol>
-              <div className="mt-6 text-right">
-                <Link href="/about" className={monoLink}>
-                  Parcours complet →
-                </Link>
+            </section>
+
+            {/* Appel à l'action */}
+            <section
+              aria-labelledby="home-cta-title"
+              className="grid gap-8 rounded-xl border border-ink bg-paper p-8 md:grid-cols-[1fr_auto] md:items-end md:gap-12 md:p-12"
+            >
+              <div>
+                <p className="font-mono text-xs text-accent">
+                  Ouvert aux missions et aux postes
+                </p>
+                <h2
+                  id="home-cta-title"
+                  className="mt-3 font-display text-4xl leading-[1.05] text-ink md:text-5xl"
+                >
+                  Un projet, un poste à pourvoir&nbsp;?
+                </h2>
+                <p className="mt-4 max-w-xl text-lg text-ink-soft">
+                  Un atelier à faire vivre, un prototype à concevoir, un outil à
+                  développer&nbsp;: parlons-en.
+                </p>
+              </div>
+              <div className="flex flex-col items-start gap-4 md:items-end">
+                <div className="flex flex-wrap gap-3">
+                  <Button href="/contact">Me contacter</Button>
+                  <Button href="/projets" variant="outline">
+                    Voir les projets
+                  </Button>
+                </div>
               </div>
             </section>
           </div>

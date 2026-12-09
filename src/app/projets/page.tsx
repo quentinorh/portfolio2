@@ -42,10 +42,10 @@ export default async function ProjetsPage({
   }));
 
   return (
-    <div className="min-h-screen bg-page">
+    <div className="flex min-h-screen flex-col bg-page">
       <Header />
 
-      <main>
+      <main className="flex-1">
         <PageHeader
           title="Projets"
           subtitle={
@@ -57,7 +57,7 @@ export default async function ProjetsPage({
         />
 
         <div className="px-6 lg:px-8">
-          <div className="mx-auto max-w-7xl py-16 md:py-20">
+          <div className="mx-auto max-w-7xl py-12 md:py-14">
             {posts.length === 0 ? (
               <div className="rounded-xl border border-ink bg-card px-6 py-16 text-center">
                 <p className="text-ink">Les projets arrivent bientôt.</p>

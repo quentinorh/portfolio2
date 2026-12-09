@@ -14,7 +14,7 @@ export default function HomeHero() {
   return (
     <section
       aria-labelledby="home-hero-title"
-      className="border-b border-ink bg-paper px-6 pt-28 pb-12 md:pt-36 md:pb-16 lg:px-8"
+      className="border-b border-ink bg-paper px-6 pt-22 pb-5.5 md:pt-24 lg:px-8"
     >
       <div className="mx-auto grid max-w-7xl gap-10 md:grid-cols-[1fr_auto] md:items-center md:gap-16">
         {/* Portrait : au-dessus du texte sur mobile, à droite à partir de md */}

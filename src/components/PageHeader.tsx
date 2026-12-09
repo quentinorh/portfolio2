@@ -41,8 +41,8 @@ export default function PageHeader({
   return (
     <section
       aria-labelledby={titleId}
-      className={`border-b border-ink bg-paper px-6 pt-28 md:pt-36 lg:px-8 ${
-        compact ? "pb-10 md:pb-12" : "pb-12 md:pb-16"
+      className={`border-b border-ink bg-paper px-6 pt-22 md:pt-24 lg:px-8 ${
+        compact ? "pb-8 md:pb-10" : "pb-10 md:pb-12"
       }`}
     >
       {aside ? (

@@ -14,10 +14,10 @@ export const metadata = {
 
 export default function AboutPage() {
   return (
-    <div className="min-h-screen bg-page">
+    <div className="flex min-h-screen flex-col bg-page">
       <Header />
 
-      <main>
+      <main className="flex-1">
         {/* En-tête du CV */}
         <PageHeader
           title={profile.name}
@@ -33,7 +33,7 @@ export default function AboutPage() {
         </PageHeader>
 
         <div className="px-6 lg:px-8">
-          <div className="mx-auto grid max-w-7xl gap-16 py-16 md:py-20 lg:grid-cols-[2fr_1fr] lg:gap-0">
+          <div className="mx-auto grid max-w-7xl gap-16 py-12 md:py-14 lg:grid-cols-[2fr_1fr] lg:gap-0">
             {/* Colonne gauche : expériences */}
             <section className="min-w-0 lg:pr-12">
               <SectionTitle title="Expériences" index={1} />

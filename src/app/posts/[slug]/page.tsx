@@ -68,11 +68,11 @@ export default async function PostPage({
       .filter((s) => s.startsWith("http://") || s.startsWith("https://")) ?? [];
 
   return (
-    <div className="min-h-screen bg-page">
+    <div className="flex min-h-screen flex-col bg-page">
       <Header />
 
       {/* Main Content - Two Column Layout */}
-      <main className="pt-28 pb-16 px-6 md:pt-32 lg:px-8">
+      <main className="flex-1 pt-24 pb-16 px-6 lg:px-8">
         <div className="mx-auto max-w-7xl">
           {/* Bannière hero — mobile / tablette uniquement (< lg) */}
           {heroUrl && (
@@ -92,7 +92,7 @@ export default async function PostPage({
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16">
             {/* Left Column - Gallery */}
-            <div className="order-2 lg:order-1 pt-0 lg:pt-8">
+            <div className="order-2 lg:order-1">
               {photoKeys.length > 0 && (
                 <div className="space-y-4 lg:sticky lg:top-24">
                   {photoKeys.map((key, i) => {
