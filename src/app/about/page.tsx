@@ -23,6 +23,7 @@ export default function AboutPage() {
           title={profile.name}
           subtitle={profile.roles.join(" · ")}
           aside={<Portrait size={180} priority />}
+          asideMobile={<Portrait size={96} />}
         >
           <p className="mt-6 max-w-3xl text-ink-soft">{profile.intro}</p>
           <div className="mt-8">
@@ -41,7 +42,7 @@ export default function AboutPage() {
                 {experiences.map((exp) => (
                   <li
                     key={`${exp.period}-${exp.title}`}
-                    className="grid grid-cols-[7rem_1fr] items-baseline gap-x-4"
+                    className="grid gap-y-1 sm:grid-cols-[7rem_1fr] sm:items-baseline sm:gap-x-4"
                   >
                     <span className="font-mono text-sm text-accent">{exp.period}</span>
                     <div className="min-w-0">
