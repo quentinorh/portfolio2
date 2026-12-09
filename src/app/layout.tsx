@@ -1,16 +1,18 @@
 import type { Metadata } from "next";
-import { Josefin_Sans, Lexend } from "next/font/google";
+import { Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 
-const josefinSans = Josefin_Sans({
-  variable: "--font-josefin",
+const inter = Inter({
+  variable: "--font-inter",
   subsets: ["latin"],
+  axes: ["opsz"],
   display: "swap",
 });
 
-const lexend = Lexend({
-  variable: "--font-lexend",
+const jetbrainsMono = JetBrains_Mono({
+  variable: "--font-jetbrains",
   subsets: ["latin"],
+  weight: ["500", "600"],
   display: "swap",
 });
 
@@ -18,31 +20,31 @@ const siteUrl = "https://quentino.io";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: "Quentin Orhant - Maker et développeur freelance",
-  description: "Portfolio de Quentin Orhant, maker et développeur freelance spécialisé dans les projets entre écologie et numérique. Prototypage, programmation, médiation et créations artistiques.",
-  keywords: ["maker", "développeur", "freelance", "écologie", "numérique", "low-tech", "prototypage", "Bretagne"],
+  title: "Quentin Orhant · Fabmanager, maker et développeur",
+  description: "Maker autodidacte issu de l’écosystème des fablabs rennais, j’ai été coordinateur et fabmanager de L’Atelier Commun, un atelier associatif dédié à l’écologie et au réemploi.",
+  keywords: ["fabmanager", "maker", "développeur", "freelance", "écologie", "numérique", "low-tech", "prototypage", "Bretagne"],
   authors: [{ name: "Quentin Orhant" }],
   creator: "Quentin Orhant",
   openGraph: {
     type: "website",
     locale: "fr_FR",
     url: siteUrl,
-    title: "Quentin Orhant - Maker et développeur freelance",
-    description: "Portfolio de Quentin Orhant, maker et développeur freelance spécialisé dans les projets entre écologie et numérique. Prototypage, programmation, médiation et créations artistiques.",
+    title: "Quentin Orhant · Fabmanager, maker et développeur",
+    description: "Maker autodidacte issu de l’écosystème des fablabs rennais, j’ai été coordinateur et fabmanager de L’Atelier Commun, un atelier associatif dédié à l’écologie et au réemploi.",
     siteName: "Quentin Orhant",
     images: [
       {
         url: "/imageOG.png",
         width: 1200,
         height: 630,
-        alt: "Quentin Orhant - Maker et développeur freelance",
+        alt: "Quentin Orhant · Fabmanager, maker et développeur",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Quentin Orhant - Maker et développeur freelance",
-    description: "Portfolio de Quentin Orhant, maker et développeur freelance spécialisé dans les projets entre écologie et numérique. Prototypage, programmation, médiation et créations artistiques.",
+    title: "Quentin Orhant · Fabmanager, maker et développeur",
+    description: "Maker autodidacte issu de l’écosystème des fablabs rennais, j’ai été coordinateur et fabmanager de L’Atelier Commun, un atelier associatif dédié à l’écologie et au réemploi.",
     images: ["/imageOG.png"],
   },
   robots: {
@@ -57,14 +59,14 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="fr" className={`${josefinSans.variable} ${lexend.variable}`} suppressHydrationWarning>
+    <html lang="fr" className={`${inter.variable} ${jetbrainsMono.variable}`} suppressHydrationWarning>
       <head>
         {/* Preconnect to Cloudinary for faster image loading */}
         <link rel="preconnect" href="https://res.cloudinary.com" />
         <link rel="dns-prefetch" href="https://res.cloudinary.com" />
         
         {/* Theme color for mobile browsers */}
-        <meta name="theme-color" content="#fafaf9" />
+        <meta name="theme-color" content="#efebe4" />
       </head>
       <body
         className="antialiased"

@@ -5,6 +5,10 @@ import { prisma } from "@/lib/prisma";
 import { sanitizeHtml } from "@/lib/sanitize";
 import { getCloudinaryUrl, getCloudinaryUrlRaw } from "@/lib/cloudinary";
 import Header from "@/components/Header";
+import Footer from "@/components/Footer";
+import Pill from "@/components/ui/Pill";
+import ProjectMeta from "@/components/ui/ProjectMeta";
+import SectionTitle from "@/components/ui/SectionTitle";
 
 export default async function PostPage({
   params,
@@ -64,16 +68,16 @@ export default async function PostPage({
       .filter((s) => s.startsWith("http://") || s.startsWith("https://")) ?? [];
 
   return (
-    <div className="min-h-screen bg-stone-50">
+    <div className="flex min-h-screen flex-col bg-page">
       <Header />
 
       {/* Main Content - Two Column Layout */}
-      <main className="pt-16 pb-16 px-6 lg:px-8">
+      <main className="flex-1 pt-24 pb-16 px-6 lg:px-8">
         <div className="mx-auto max-w-7xl">
           {/* Bannière hero — mobile / tablette uniquement (< lg) */}
           {heroUrl && (
             <div className="lg:hidden -mx-6 mb-10 sm:mb-12">
-              <div className="relative aspect-[16/9] w-full overflow-hidden bg-stone-200">
+              <div className="relative aspect-[16/9] w-full overflow-hidden bg-card">
                 <Image
                   src={heroUrl}
                   alt={post.alt_text || post.title || "Illustration du projet"}
@@ -88,7 +92,7 @@ export default async function PostPage({
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16">
             {/* Left Column - Gallery */}
-            <div className="order-2 lg:order-1 pt-0 lg:pt-8">
+            <div className="order-2 lg:order-1">
               {photoKeys.length > 0 && (
                 <div className="space-y-4 lg:sticky lg:top-24">
                   {photoKeys.map((key, i) => {
@@ -98,7 +102,7 @@ export default async function PostPage({
                     return (
                       <div
                         key={key}
-                        className="group relative overflow-hidden rounded-xl bg-stone-100"
+                        className="group relative overflow-hidden rounded-xl border border-ink bg-card"
                       >
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
@@ -120,22 +124,25 @@ export default async function PostPage({
               <div className="lg:sticky lg:top-24">
                 {/* Title & Tags */}
                 <div className="mb-8">
-                  <h1 className="uppercase text-3xl sm:text-4xl lg:text-5xl font-semibold text-stone-900 mb-4 tracking-tight leading-tight">
+                  <Link
+                    href="/projets"
+                    className="mb-6 inline-block font-mono text-sm text-ink underline underline-offset-4 hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                  >
+                    ← Tous les projets
+                  </Link>
+                  <h1 className="font-display text-4xl leading-[1.05] text-ink sm:text-5xl lg:text-6xl">
                     {post.title || "Sans titre"}
                   </h1>
+                  <ProjectMeta
+                    meta={{ structure: post.structure, role: post.role, date: post.date }}
+                    className="mt-3 !text-sm"
+                  />
                   {tagNames.length > 0 && (
-                    <div className="flex flex-wrap gap-2">
+                    <div className="mt-4 flex flex-wrap gap-2">
                       {tagNames.map((tag) => (
-                        <Link
-                          key={tag}
-                          href={`/projets?tag=${encodeURIComponent(tag)}`}
-                          className="lowercase tag inline-flex items-center px-3 pt-[0.5rem] pb-[0.4rem] text-xs font-medium rounded-full bg-accent-light text-accent hover:bg-accent hover:text-white transition-colors cursor-pointer"
-                        >
-                          <svg className="relative -top-[1px] w-3 h-3 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 20l4-16m2 16l4-16M6 9h14M4 15h14" />
-                          </svg>
+                        <Pill key={tag} href={`/projets?tag=${encodeURIComponent(tag)}`}>
                           {tag}
-                        </Link>
+                        </Pill>
                       ))}
                     </div>
                   )}
@@ -145,7 +152,7 @@ export default async function PostPage({
                 {post.description && (
                   <div className="mb-8">
                     <div
-                      className="prose prose-stone prose-lg max-w-none text-stone-600 leading-relaxed whitespace-pre-line"
+                      className="prose max-w-none whitespace-pre-line"
                       dangerouslySetInnerHTML={{ __html: sanitizeHtml(post.description) }}
                     />
                   </div>
@@ -154,17 +161,17 @@ export default async function PostPage({
                 {/* Sources */}
                 {sourceUrls.length > 0 && (
                   <div className="mb-0 lg:mb-8">
-                    <h2 className="pt-8 font-medium uppercase tracking-wider text-stone-500 mb-3 text-sm">
-                      Sources
-                    </h2>
-                    <ul className="space-y-2 text-stone-600">
+                    <div className="pt-8">
+                      <SectionTitle title="Sources" />
+                    </div>
+                    <ul className="mt-4 space-y-2">
                       {sourceUrls.map((url) => (
                         <li key={url}>
                           <a
                             href={url}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="text-accent hover:underline break-all text-sm"
+                            className="font-mono text-sm break-all text-ink underline underline-offset-4 hover:text-accent"
                           >
                             {url}
                           </a>
@@ -180,24 +187,7 @@ export default async function PostPage({
       </main>
 
 
-      {/* Footer */}
-      <footer className="border-t border-stone-200 bg-stone-50 px-6 lg:px-8">
-        <div className="mx-auto max-w-7xl py-8">
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-            <div className="flex items-center gap-3">
-              <span className="text-sm text-stone-600">
-                Quentin Orhant
-              </span>
-            </div>
-            <a
-              href="mailto:quentin.orhant@mailo.fr"
-              className="text-sm text-stone-500 hover:text-accent transition-colors"
-            >
-              quentin.orhant@mailo.fr
-            </a>
-          </div>
-        </div>
-      </footer>
+      <Footer />
     </div>
   );
 }

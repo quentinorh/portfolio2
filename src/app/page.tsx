@@ -1,38 +1,22 @@
-import { getPosts } from "@/lib/posts";
 import Link from "next/link";
+import { getPosts } from "@/lib/posts";
+import { selectFeatured } from "@/lib/projectMeta";
+import { experiences, services } from "@/content/cv";
 import Header from "@/components/Header";
-import HeroContent from "@/components/HeroContent";
-import HomeCategorySection from "@/components/HomeCategorySection";
+import HomeHero from "@/components/HomeHero";
+import Footer from "@/components/Footer";
+import ProjectCard from "@/components/ProjectCard";
+import SectionTitle from "@/components/ui/SectionTitle";
+import Button from "@/components/ui/Button";
 
 export const revalidate = 60;
 
-const HOMEPAGE_TAGS = [
-  {
-    name: "Développement",
-    icon: (
-      <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
-      </svg>
-    ),
-  },
-  {
-    name: "Fabrication",
-    icon: (
-      <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.066 2.573c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.573 1.066c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.066-2.573c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37 1.066.652 2.421.152 2.573-1.066zM15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-      </svg>
-    ),
-  },
-  {
-    name: "Photographie",
-    icon: (
-      <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
-      </svg>
-    ),
-  },
-] as const;
+const monoLink =
+  "font-mono text-[13px] text-ink whitespace-nowrap hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
+
+function capitalize(text: string): string {
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
 
 export default async function HomePage() {
   let posts: Awaited<ReturnType<typeof getPosts>> = [];
@@ -43,101 +27,127 @@ export default async function HomePage() {
     console.error("DB error (DATABASE_URL configurée ?):", e);
   }
 
-  const clientPosts = posts.map((p) => ({
-    id: String(p.id),
-    title: p.title,
-    slug: p.slug,
-    photoKey: p.photoKey,
-    tagNames: p.tagNames,
-  }));
-
-  const postsByTag = HOMEPAGE_TAGS.map(({ name, icon }) => ({
-    tag: name,
-    icon,
-    posts: clientPosts.filter((p) =>
-      p.tagNames.some((t) => t.toLowerCase() === name.toLowerCase())
-    ),
-  }));
-
-  const hasAnyPosts = postsByTag.some((s) => s.posts.length > 0);
+  const featured = selectFeatured(posts);
+  // La numérotation suit les sections affichées (Réalisations est masquée sans projets).
+  const parcoursIndex = featured.length > 0 ? 3 : 2;
 
   return (
-    <div className="min-h-screen bg-stone-50">
+    <div className="flex min-h-screen flex-col bg-page">
       <Header />
 
-      {/* Hero */}
-      <section className="pt-32 pb-16 px-6 lg:px-8">
-        <div className="mx-auto max-w-7xl">
-          <HeroContent />
-        </div>
-      </section>
+      <main className="flex-1">
+        <HomeHero />
 
-      {/* Category sections */}
-      <section className="pb-24 px-6 lg:px-8">
-        <div className="mx-auto max-w-7xl">
-          {!hasAnyPosts ? (
-            <div className="text-center py-20 bg-white rounded-2xl border border-stone-200">
-              <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-stone-100 flex items-center justify-center">
-                <svg className="w-8 h-8 text-stone-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
-                </svg>
-              </div>
-              <p className="text-stone-500">Aucun projet pour l&apos;instant.</p>
-              <p className="text-sm text-stone-400 mt-2">
-                Configure <code className="px-2 py-0.5 rounded bg-stone-100 text-stone-600">DATABASE_URL</code> pour afficher les projets.
-              </p>
-            </div>
-          ) : (
-            <div className="space-y-16">
-              {postsByTag.map(({ tag, icon, posts: tagPosts }) => (
-                <HomeCategorySection
-                  key={tag}
-                  tag={tag}
-                  posts={tagPosts}
-                  icon={icon}
-                />
-              ))}
-
-              {/* CTA vers tous les projets */}
-              <div className="flex justify-center pt-4">
-                <Link
-                  href="/projets"
-                  className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-white text-stone-700 text-sm font-medium border border-stone-200 hover:border-accent/40 hover:text-accent hover:bg-accent-light transition-all duration-200 group"
-                >
-                  Voir tous les projets
-                  <svg
-                    className="w-4 h-4 transition-transform group-hover:translate-x-0.5"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
+        <div className="px-6 lg:px-8">
+          <div className="mx-auto max-w-7xl space-y-16 py-12 md:space-y-20 md:py-14">
+            {/* Ce que je fais */}
+            <section>
+              <SectionTitle title="Ce que je fais" index={1} />
+              <ul className="mt-8 grid gap-4 md:grid-cols-3">
+                {services.map((service) => (
+                  <li
+                    key={service.title}
+                    className="flex flex-col rounded-xl border border-ink bg-card p-6"
                   >
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
-                  </svg>
-                </Link>
-              </div>
-            </div>
-          )}
-        </div>
-      </section>
+                    <h3 className="text-xl font-bold tracking-tight text-ink">
+                      {service.title}
+                    </h3>
+                    <p className="mt-1 font-mono text-xs text-accent">{service.tags}</p>
+                    <p className="mt-4 text-ink-soft">{capitalize(service.text)}</p>
+                  </li>
+                ))}
+              </ul>
+            </section>
 
-      {/* Footer */}
-      <footer className="border-t border-stone-200 bg-white px-6 lg:px-8">
-        <div className="mx-auto max-w-7xl py-12">
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-            <div className="flex items-center gap-3">
-              <span className="text-sm text-stone-600">Quentin Orhant</span>
-            </div>
-            <div className="flex items-center gap-6">
-              <a
-                href="mailto:quentin.orhant@mailo.fr"
-                className="text-sm text-stone-500 hover:text-accent transition-colors"
-              >
-                quentin.orhant@mailo.fr
-              </a>
-            </div>
+            {/* Réalisations (masquée sans projets) */}
+            {featured.length > 0 && (
+              <section>
+                <SectionTitle
+                  title="Réalisations"
+                  index={2}
+                  action={
+                    <Link href="/projets" className={monoLink}>
+                      Tous les projets →
+                    </Link>
+                  }
+                />
+                <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                  {featured.map((post) => (
+                    <ProjectCard
+                      key={String(post.id)}
+                      id={String(post.id)}
+                      title={post.title}
+                      slug={post.slug}
+                      photoKey={post.photoKey}
+                      tags={post.tagNames}
+                      meta={{ structure: post.structure, role: post.role, date: post.date }}
+                    />
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {/* Parcours */}
+            <section>
+              <SectionTitle
+                title="Parcours"
+                index={parcoursIndex}
+                action={
+                  <Link href="/about" className={monoLink}>
+                    Parcours complet →
+                  </Link>
+                }
+              />
+              <ol className="mt-8 divide-y divide-dashed divide-ink/20 border-y border-dashed border-ink">
+                {experiences.map((exp) => (
+                  <li
+                    key={`${exp.period}-${exp.title}`}
+                    className="grid grid-cols-[7rem_1fr] items-baseline gap-x-4 py-4"
+                  >
+                    <span className="font-mono text-sm text-accent">{exp.period}</span>
+                    <div className="min-w-0">
+                      <p className="font-bold text-ink">{exp.title}</p>
+                      {exp.org && <p className="mt-0.5 text-sm text-muted">{exp.org}</p>}
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </section>
+
+            {/* Appel à l'action */}
+            <section
+              aria-labelledby="home-cta-title"
+              className="grid gap-8 rounded-xl border border-ink bg-paper p-8 md:grid-cols-[1fr_auto] md:items-end md:gap-12 md:p-12"
+            >
+              <div>
+                <p className="font-mono text-xs text-accent">
+                  Ouvert aux missions et aux postes
+                </p>
+                <h2
+                  id="home-cta-title"
+                  className="mt-3 font-display text-4xl leading-[1.05] text-ink md:text-5xl"
+                >
+                  Un projet, un poste à pourvoir&nbsp;?
+                </h2>
+                <p className="mt-4 max-w-xl text-lg text-ink-soft">
+                  Un atelier à faire vivre, un prototype à concevoir, un outil à
+                  développer&nbsp;: parlons-en.
+                </p>
+              </div>
+              <div className="flex flex-col items-start gap-4 md:items-end">
+                <div className="flex flex-wrap gap-3">
+                  <Button href="/contact">Me contacter</Button>
+                  <Button href="/projets" variant="outline">
+                    Voir les projets
+                  </Button>
+                </div>
+              </div>
+            </section>
           </div>
         </div>
-      </footer>
+      </main>
+
+      <Footer />
     </div>
   );
 }
