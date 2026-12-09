@@ -20,7 +20,7 @@ const siteUrl = "https://quentino.io";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: "Quentin Orhant · Fabmanager, maker et développeur",
+  title: "Quentin Orhant · Maker et développeur",
   description: "Maker autodidacte issu de l’écosystème des fablabs rennais, j’ai été coordinateur et fabmanager de L’Atelier Commun, un atelier associatif dédié à l’écologie et au réemploi.",
   keywords: ["fabmanager", "maker", "développeur", "freelance", "écologie", "numérique", "low-tech", "prototypage", "Bretagne"],
   authors: [{ name: "Quentin Orhant" }],
@@ -29,7 +29,7 @@ export const metadata: Metadata = {
     type: "website",
     locale: "fr_FR",
     url: siteUrl,
-    title: "Quentin Orhant · Fabmanager, maker et développeur",
+    title: "Quentin Orhant · Maker et développeur",
     description: "Maker autodidacte issu de l’écosystème des fablabs rennais, j’ai été coordinateur et fabmanager de L’Atelier Commun, un atelier associatif dédié à l’écologie et au réemploi.",
     siteName: "Quentin Orhant",
     images: [
@@ -37,13 +37,13 @@ export const metadata: Metadata = {
         url: "/imageOG.png",
         width: 1200,
         height: 630,
-        alt: "Quentin Orhant · Fabmanager, maker et développeur",
+        alt: "Quentin Orhant · Maker et développeur",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Quentin Orhant · Fabmanager, maker et développeur",
+    title: "Quentin Orhant · Maker et développeur",
     description: "Maker autodidacte issu de l’écosystème des fablabs rennais, j’ai été coordinateur et fabmanager de L’Atelier Commun, un atelier associatif dédié à l’écologie et au réemploi.",
     images: ["/imageOG.png"],
   },

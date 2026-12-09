@@ -11,7 +11,7 @@ export const revalidate = 60;
 export const metadata = {
   title: "Projets · Quentin Orhant",
   description:
-    "Projets de Quentin Orhant, fabmanager, maker et développeur : prototypage, fabrication, développement web et médiation.",
+    "Projets de Quentin Orhant, maker et développeur : prototypage, fabrication, développement web et médiation.",
 };
 
 export default async function ProjetsPage({
