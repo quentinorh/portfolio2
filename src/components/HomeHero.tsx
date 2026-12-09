@@ -17,23 +17,24 @@ export default function HomeHero() {
       className="border-b border-ink bg-paper px-6 pt-22 pb-5.5 md:pt-24 lg:px-8"
     >
       <div className="mx-auto grid max-w-7xl gap-10 md:grid-cols-[1fr_auto] md:items-center md:gap-16">
-        {/* Portrait : au-dessus du texte sur mobile, à droite à partir de md */}
-        <div className="p-3 md:order-last">
-          <div className="md:hidden">
-            <Portrait size={140} />
-          </div>
-          <div className="hidden md:block">
-            <Portrait size={200} priority />
-          </div>
+        {/* Portrait ordinateur : colonne de droite à partir de md */}
+        <div className="hidden p-3 md:order-last md:block">
+          <Portrait size={200} priority />
         </div>
 
         <div className="min-w-0">
-          <h1
-            id="home-hero-title"
-            className="font-display text-5xl leading-[0.95] text-ink md:text-7xl"
-          >
-            {profile.name}
-          </h1>
+          {/* Sur mobile, le portrait se place à droite du nom, comme sur le CV */}
+          <div className="flex items-center justify-between gap-4">
+            <h1
+              id="home-hero-title"
+              className="font-display text-5xl leading-[0.95] text-ink md:text-7xl"
+            >
+              {profile.name}
+            </h1>
+            <div className="shrink-0 p-2.5 md:hidden">
+              <Portrait size={96} priority />
+            </div>
+          </div>
           <p className="mt-4 font-mono text-base text-accent md:text-lg">
             <ScrambleText text={profile.roles.join(" · ")} />
           </p>
@@ -41,8 +42,8 @@ export default function HomeHero() {
 
           <div className="mt-8 flex flex-wrap gap-3">
             <Button href="/contact">Me contacter</Button>
-            <Button href={profile.cvPdf} variant="outline" download>
-              CV (PDF)
+            <Button href="/projets" variant="outline">
+              Voir les projets
             </Button>
           </div>
 

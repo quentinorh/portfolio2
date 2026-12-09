@@ -60,12 +60,41 @@ export default async function PostPage({
   const heroUrl = heroKey ? getCloudinaryUrl(heroKey, "hero") : null;
   const tagNames = taggings.map((t) => t.tag?.name).filter(Boolean) as string[];
 
-  // Extraire les URLs du champ source (séparées par espaces ou retours à la ligne)
-  const sourceUrls =
-    post.source
-      ?.split(/\s+/)
-      .map((s) => s.trim())
-      .filter((s) => s.startsWith("http://") || s.startsWith("https://")) ?? [];
+  // Extraire les URLs du champ source (séparées par espaces, retours à la ligne ou virgules)
+  const sourceUrls = [
+    ...new Set(
+      post.source
+        ?.split(/[\s,]+/)
+        .map((s) => s.trim())
+        .filter((s) => s.startsWith("http://") || s.startsWith("https://")) ?? [],
+    ),
+  ];
+  const displayUrl = (url: string) => url.replace(/^https?:\/\//, "").replace(/\/$/, "");
+
+  // Sur mobile, l'image principale s'affiche sous le titre : on ne la répète pas dans la galerie.
+  const mobileGalleryCount = photoKeys.filter((key) => key !== heroKey).length;
+
+
+  const sources =
+    sourceUrls.length > 0 ? (
+      <div className="lg:mb-8 lg:pt-8">
+        <SectionTitle title="Sources" />
+        <ul className="mt-4 space-y-2">
+          {sourceUrls.map((url) => (
+            <li key={url}>
+              <a
+                href={url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-mono text-sm break-all text-ink underline underline-offset-4 hover:text-accent"
+              >
+                {displayUrl(url)}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    ) : null;
 
   return (
     <div className="flex min-h-screen flex-col bg-page">
@@ -74,27 +103,16 @@ export default async function PostPage({
       {/* Main Content - Two Column Layout */}
       <main className="flex-1 pt-24 pb-16 px-6 lg:px-8">
         <div className="mx-auto max-w-7xl">
-          {/* Bannière hero — mobile / tablette uniquement (< lg) */}
-          {heroUrl && (
-            <div className="lg:hidden -mx-6 mb-10 sm:mb-12">
-              <div className="relative aspect-[16/9] w-full overflow-hidden bg-card">
-                <Image
-                  src={heroUrl}
-                  alt={post.alt_text || post.title || "Illustration du projet"}
-                  fill
-                  className="object-cover object-center"
-                  sizes="100vw"
-                  priority
-                />
-              </div>
-            </div>
-          )}
-
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16">
             {/* Left Column - Gallery */}
             <div className="order-2 lg:order-1">
               {photoKeys.length > 0 && (
                 <div className="space-y-4 lg:sticky lg:top-24">
+                  {mobileGalleryCount > 0 && (
+                    <div className="lg:hidden">
+                      <SectionTitle title="Photos" />
+                    </div>
+                  )}
                   {photoKeys.map((key, i) => {
                     const imageUrl = getCloudinaryUrlRaw(key);
                     if (!imageUrl) return null;
@@ -102,7 +120,9 @@ export default async function PostPage({
                     return (
                       <div
                         key={key}
-                        className="group relative overflow-hidden rounded-xl border border-ink bg-card"
+                        className={`group relative overflow-hidden rounded-xl border border-ink bg-card ${
+                          key === heroKey ? "hidden lg:block" : ""
+                        }`}
                       >
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
@@ -148,6 +168,20 @@ export default async function PostPage({
                   )}
                 </div>
 
+                {/* Image principale — mobile / tablette uniquement (< lg) */}
+                {heroUrl && (
+                  <div className="relative mb-8 aspect-[4/3] overflow-hidden rounded-xl border border-ink bg-card lg:hidden">
+                    <Image
+                      src={heroUrl}
+                      alt={post.alt_text || post.title || "Illustration du projet"}
+                      fill
+                      className="object-cover object-center"
+                      sizes="(max-width: 1024px) 100vw, 50vw"
+                      priority
+                    />
+                  </div>
+                )}
+
                 {/* Description */}
                 {post.description && (
                   <div className="mb-8">
@@ -158,31 +192,14 @@ export default async function PostPage({
                   </div>
                 )}
 
-                {/* Sources */}
-                {sourceUrls.length > 0 && (
-                  <div className="mb-0 lg:mb-8">
-                    <div className="pt-8">
-                      <SectionTitle title="Sources" />
-                    </div>
-                    <ul className="mt-4 space-y-2">
-                      {sourceUrls.map((url) => (
-                        <li key={url}>
-                          <a
-                            href={url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="font-mono text-sm break-all text-ink underline underline-offset-4 hover:text-accent"
-                          >
-                            {url}
-                          </a>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
+                {/* Sources : dans la colonne de texte à partir de lg */}
+                {sources && <div className="hidden lg:block">{sources}</div>}
               </div>
             </div>
           </div>
+
+          {/* Sources : après les photos sur mobile / tablette */}
+          {sources && <div className="mt-12 lg:hidden">{sources}</div>}
         </div>
       </main>
 

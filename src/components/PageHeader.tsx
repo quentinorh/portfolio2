@@ -6,8 +6,10 @@ type PageHeaderProps = {
   subtitle?: ReactNode;
   /** Contenu libre sous le titre (accroche, boutons…). */
   children?: ReactNode;
-  /** Colonne de droite à partir de md (portrait), au-dessus du texte sur mobile. */
+  /** Colonne de droite à partir de md (portrait). */
   aside?: ReactNode;
+  /** Version mobile de l'aside, placée à droite du titre (comme sur l'accueil). */
+  asideMobile?: ReactNode;
   /** Bandeau un peu moins haut (page Projets). */
   compact?: boolean;
 };
@@ -22,15 +24,19 @@ export default function PageHeader({
   subtitle,
   children,
   aside,
+  asideMobile,
   compact = false,
 }: PageHeaderProps) {
   const titleId = useId();
 
   const text = (
     <div className="min-w-0">
-      <h1 id={titleId} className="font-display text-5xl leading-[0.95] text-ink md:text-7xl">
-        {title}
-      </h1>
+      <div className="flex items-center justify-between gap-4">
+        <h1 id={titleId} className="font-display text-5xl leading-[0.95] text-ink md:text-7xl">
+          {title}
+        </h1>
+        {asideMobile && <div className="shrink-0 p-2.5 md:hidden">{asideMobile}</div>}
+      </div>
       {subtitle !== undefined && (
         <p className="mt-4 font-mono text-base text-accent md:text-lg">{subtitle}</p>
       )}
@@ -47,7 +53,7 @@ export default function PageHeader({
     >
       {aside ? (
         <div className="mx-auto grid max-w-7xl gap-10 md:grid-cols-[1fr_auto] md:items-center md:gap-16">
-          <div className="p-3 md:order-last">{aside}</div>
+          <div className={`p-3 md:order-last ${asideMobile ? "hidden md:block" : ""}`}>{aside}</div>
           {text}
         </div>
       ) : (
