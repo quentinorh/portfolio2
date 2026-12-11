@@ -25,15 +25,42 @@ export async function GET() {
 
     // Récupérer les tags pour tous les posts
     const postIds = posts.map((p) => p.id);
-    const taggings = await prisma.tagging.findMany({
-      where: {
-        taggable_type: "Post",
-        taggable_id: { in: postIds },
-      },
-      include: {
-        tag: true,
-      },
-    });
+    const [taggings, attachments] = await Promise.all([
+      prisma.tagging.findMany({
+        where: {
+          taggable_type: "Post",
+          taggable_id: { in: postIds },
+        },
+        include: {
+          tag: true,
+        },
+      }),
+      // Images pour les vignettes de la liste : couverture, sinon première photo
+      prisma.activeStorageAttachment.findMany({
+        where: {
+          record_type: "Post",
+          record_id: { in: postIds },
+          name: { in: ["photos", "cover"] },
+        },
+        include: { blob: true },
+        orderBy: { id: "asc" },
+      }),
+    ]);
+
+    const coverByPostId = new Map<string, string>();
+    const firstPhotoByPostId = new Map<string, string>();
+    const photoCountByPostId = new Map<string, number>();
+    for (const att of attachments) {
+      const key = att.blob?.key;
+      if (!key) continue;
+      const postId = String(att.record_id);
+      if (att.name === "cover") {
+        coverByPostId.set(postId, key); // la plus récente l'emporte
+      } else {
+        if (!firstPhotoByPostId.has(postId)) firstPhotoByPostId.set(postId, key);
+        photoCountByPostId.set(postId, (photoCountByPostId.get(postId) ?? 0) + 1);
+      }
+    }
 
     // Grouper les tags par post
     const tagsByPostId = new Map<string, string[]>();
@@ -52,6 +79,8 @@ export async function GET() {
       ...post,
       id: String(post.id),
       tags: tagsByPostId.get(String(post.id)) || [],
+      photoKey: coverByPostId.get(String(post.id)) ?? firstPhotoByPostId.get(String(post.id)) ?? null,
+      photoCount: photoCountByPostId.get(String(post.id)) ?? 0,
     }));
 
     return Response.json(serializedPosts);

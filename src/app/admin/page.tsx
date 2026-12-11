@@ -1,448 +1,362 @@
 "use client";
 
-import { useEffect, useState, useCallback, useRef } from "react";
-import { useSession } from "next-auth/react";
-import { useRouter } from "next/navigation";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { DragDropContext, Draggable, Droppable, type DropResult } from "@hello-pangea/dnd";
 import Link from "next/link";
+import { getCloudinaryUrl } from "@/lib/cloudinary";
+import { formatProjectMeta } from "@/lib/projectMeta";
+import { moveWithinSubset } from "@/lib/reorder";
+import { useFeedback } from "./components/AdminFeedback";
+import { adminFetch, useRequireSession } from "./components/useRequireSession";
 import {
-  DragDropContext,
-  Droppable,
-  Draggable,
-  DropResult,
-} from "@hello-pangea/dnd";
+  Badge,
+  ButtonLink,
+  EmptyState,
+  Icon,
+  IconButton,
+  LoadingState,
+  PageHeading,
+  cx,
+  inputClass,
+} from "./components/ui";
 
 interface Post {
   id: string;
   title: string | null;
   slug: string | null;
   draft: boolean;
-  order_number: number | null;
-  created_at: string;
-  updated_at: string;
+  featured: boolean;
+  date: string | null;
+  structure: string | null;
+  role: string | null;
   tags: string[];
+  photoKey: string | null;
+  photoCount: number;
+}
+
+type Filter = "all" | "published" | "drafts" | "featured";
+
+const FILTERS: { id: Filter; label: string; test: (p: Post) => boolean }[] = [
+  { id: "all", label: "Tous", test: () => true },
+  { id: "published", label: "En ligne", test: (p) => !p.draft },
+  { id: "drafts", label: "Brouillons", test: (p) => p.draft },
+  { id: "featured", label: "Mis en avant", test: (p) => p.featured },
+];
+
+/** Nombre de réalisations affichées sur l'accueil (voir selectFeatured). */
+const HOME_FEATURED_MAX = 4;
+
+function normalize(text: string) {
+  return text.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
 }
 
 export default function AdminPostsPage() {
-  const { data: session, status } = useSession();
-  const router = useRouter();
+  const status = useRequireSession();
+  const { toast, confirm } = useFeedback();
   const [posts, setPosts] = useState<Post[]>([]);
   const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState("");
-  const [activeTab, setActiveTab] = useState<"published" | "drafts" | "all">("published");
-
-  // Notes personnelles (persistées en base de données)
-  const [notes, setNotes] = useState("");
-  const [savingNotes, setSavingNotes] = useState(false);
-  const saveTimeoutRef = useRef<NodeJS.Timeout | null>(null);
-
-  // Export markdown
-  const [exporting, setExporting] = useState(false);
-  const [exportedMarkdown, setExportedMarkdown] = useState<string | null>(null);
-
-  const fetchNotes = useCallback(async () => {
-    try {
-      const res = await fetch("/api/admin/notes");
-      if (res.ok) {
-        const data = await res.json();
-        setNotes(data.notes ?? "");
-      }
-    } catch (e) {
-      console.error("Erreur chargement notes", e);
-    }
-  }, []);
-
-  const saveNotes = useCallback(async (value: string) => {
-    setSavingNotes(true);
-    try {
-      await fetch("/api/admin/notes", {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ notes: value }),
-      });
-    } catch (e) {
-      console.error("Erreur sauvegarde notes", e);
-    } finally {
-      setSavingNotes(false);
-    }
-  }, []);
-
-  const handleNotesChange = (value: string) => {
-    setNotes(value);
-    // Debounce: sauvegarde 1 seconde après la dernière frappe
-    if (saveTimeoutRef.current) {
-      clearTimeout(saveTimeoutRef.current);
-    }
-    saveTimeoutRef.current = setTimeout(() => {
-      saveNotes(value);
-    }, 1000);
-  };
-
-  const handleExportMarkdown = async () => {
-    setExporting(true);
-    try {
-      const res = await fetch("/api/admin/posts/export");
-      if (!res.ok) throw new Error("Erreur export");
-      const data = await res.json();
-      setExportedMarkdown(data.markdown);
-    } catch (e) {
-      setError("Erreur lors de l'export");
-      console.error(e);
-    } finally {
-      setExporting(false);
-    }
-  };
-
-  const handleCopyMarkdown = async () => {
-    if (exportedMarkdown) {
-      try {
-        await navigator.clipboard.writeText(exportedMarkdown);
-        alert("Markdown copié dans le presse-papier !");
-      } catch {
-        setError("Erreur lors de la copie");
-      }
-    }
-  };
-
-  // Rediriger vers login si pas de session
-  useEffect(() => {
-    if (status === "unauthenticated") {
-      router.push("/admin/login");
-    }
-  }, [status, router]);
+  const [filter, setFilter] = useState<Filter>("all");
+  const [query, setQuery] = useState("");
+  const [busyId, setBusyId] = useState<string | null>(null);
 
   const fetchPosts = useCallback(async () => {
     try {
-      const res = await fetch("/api/admin/posts");
-      if (res.status === 401) {
-        router.push("/admin/login");
-        return;
-      }
-      if (!res.ok) throw new Error("Erreur chargement");
-      const data = await res.json();
-      setPosts(data);
+      setPosts(await adminFetch<Post[]>("/api/admin/posts"));
     } catch (e) {
-      setError("Erreur lors du chargement des posts");
-      console.error(e);
+      toast(e instanceof Error ? e.message : "Erreur de chargement", "error");
     } finally {
       setLoading(false);
     }
-  }, [router]);
+  }, [toast]);
 
   useEffect(() => {
-    if (status === "authenticated") {
-      fetchPosts();
-      fetchNotes();
-    }
-  }, [status, fetchPosts, fetchNotes]);
+    if (status === "authenticated") fetchPosts();
+  }, [status, fetchPosts]);
+
+  const visiblePosts = useMemo(() => {
+    const test = FILTERS.find((f) => f.id === filter)!.test;
+    const q = normalize(query.trim());
+    return posts.filter(
+      (p) =>
+        test(p) &&
+        (!q ||
+          normalize([p.title, p.slug, p.structure, p.role, ...p.tags].filter(Boolean).join(" ")).includes(q)),
+    );
+  }, [posts, filter, query]);
+
+  const counts = useMemo(
+    () => Object.fromEntries(FILTERS.map((f) => [f.id, posts.filter(f.test).length])) as Record<Filter, number>,
+    [posts],
+  );
+
+  const featuredOnline = posts.filter((p) => p.featured && !p.draft);
+  // La recherche masque des projets de façon arbitraire : on ne réordonne pas pendant une recherche.
+  const canReorder = query.trim() === "";
 
   const handleDragEnd = async (result: DropResult) => {
-    if (!result.destination) return;
-
-    const items = Array.from(posts);
-    const [reorderedItem] = items.splice(result.source.index, 1);
-    items.splice(result.destination.index, 0, reorderedItem);
-
-    setPosts(items);
-    setSaving(true);
-
+    if (!result.destination || result.destination.index === result.source.index) return;
+    const previous = posts;
+    const next = moveWithinSubset(
+      posts,
+      visiblePosts.map((p) => p.id),
+      result.source.index,
+      result.destination.index,
+    );
+    setPosts(next);
     try {
-      const res = await fetch("/api/admin/posts/reorder", {
+      await adminFetch("/api/admin/posts/reorder", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ orderedIds: items.map((p) => p.id) }),
+        body: JSON.stringify({ orderedIds: next.map((p) => p.id) }),
       });
-
-      if (!res.ok) throw new Error("Erreur sauvegarde");
+      toast("Ordre enregistré");
     } catch (e) {
-      setError("Erreur lors de la sauvegarde de l'ordre");
-      console.error(e);
-      // Recharger l'ordre original en cas d'erreur
-      fetchPosts();
-    } finally {
-      setSaving(false);
+      setPosts(previous);
+      toast(e instanceof Error ? e.message : "Impossible d’enregistrer l’ordre", "error");
     }
   };
 
-  const handleDelete = async (id: string, title: string | null) => {
-    if (!confirm(`Supprimer "${title || "Sans titre"}" ?`)) return;
-
+  /** Met à jour un champ booléen d'un projet directement depuis la liste. */
+  const patchPost = async (post: Post, changes: Partial<Pick<Post, "draft" | "featured">>, message: string) => {
+    setBusyId(post.id);
+    setPosts((list) => list.map((p) => (p.id === post.id ? { ...p, ...changes } : p)));
     try {
-      const res = await fetch(`/api/admin/posts/${id}`, { method: "DELETE" });
-      if (!res.ok) throw new Error("Erreur suppression");
-      setPosts(posts.filter((p) => p.id !== id));
+      await adminFetch(`/api/admin/posts/${post.id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(changes),
+      });
+      toast(message);
     } catch (e) {
-      setError("Erreur lors de la suppression");
-      console.error(e);
+      setPosts((list) => list.map((p) => (p.id === post.id ? post : p)));
+      toast(e instanceof Error ? e.message : "Modification impossible", "error");
+    } finally {
+      setBusyId(null);
     }
   };
 
-  // Afficher le chargement pendant la vérification de session
-  if (status === "loading" || loading) {
-    return (
-      <div className="max-w-5xl mx-auto px-4 py-12">
-        <div className="text-center text-gray-500">Chargement...</div>
-      </div>
-    );
-  }
+  const handleDelete = async (post: Post) => {
+    const ok = await confirm({
+      title: `Supprimer « ${post.title || "Sans titre"} » ?`,
+      message: "Le projet et ses informations seront supprimés définitivement. Cette action est irréversible.",
+      confirmLabel: "Supprimer",
+      danger: true,
+    });
+    if (!ok) return;
+    try {
+      await adminFetch(`/api/admin/posts/${post.id}`, { method: "DELETE" });
+      setPosts((list) => list.filter((p) => p.id !== post.id));
+      toast("Projet supprimé");
+    } catch (e) {
+      toast(e instanceof Error ? e.message : "Suppression impossible", "error");
+    }
+  };
 
-  // Ne rien afficher si pas authentifié (redirection en cours)
-  if (status === "unauthenticated") {
-    return null;
-  }
-
-  const filteredPosts = posts.filter((post) => {
-    if (activeTab === "published") return !post.draft;
-    if (activeTab === "drafts") return post.draft;
-    return true;
-  });
-
-  const publishedCount = posts.filter((p) => !p.draft).length;
-  const draftsCount = posts.filter((p) => p.draft).length;
-
-  const tabs = [
-    { id: "published" as const, label: "Publiés", count: publishedCount },
-    { id: "drafts" as const, label: "Brouillons", count: draftsCount },
-    { id: "all" as const, label: "Tous", count: posts.length },
-  ];
+  if (status !== "authenticated" || loading) return <LoadingState />;
 
   return (
-    <div className="max-w-5xl mx-auto px-4 py-8">
-      <div className="flex items-center justify-between mb-6">
-        <div>
-          <h1 className="text-2xl font-medium text-[#2D2D2D]">Posts</h1>
-          <p className="text-sm text-gray-500 mt-1">
-            Glissez-déposez pour réordonner
-          </p>
-        </div>
-        <Link
-          href="/admin/posts/new"
-          className="px-4 py-2 bg-[#219CB8] text-white rounded-md hover:bg-[#1a7a91] transition-colors"
-        >
-          + Nouveau post
-        </Link>
+    <>
+      <PageHeading
+        title="Projets"
+        subtitle={`${counts.published} en ligne · ${counts.drafts} brouillon${counts.drafts > 1 ? "s" : ""}`}
+        actions={
+          <ButtonLink href="/admin/posts/new">
+            <Icon.plus /> Nouveau projet
+          </ButtonLink>
+        }
+      />
+
+      {/* Rappel : ce qui apparaît sur l'accueil */}
+      <div className="mb-6 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border border-dashed border-ink/40 bg-paper px-4 py-3 text-sm text-ink-soft">
+        <span className="text-accent"><Icon.star filled /></span>
+        <span>
+          <strong className="text-ink">Accueil :</strong>{" "}
+          {featuredOnline.length === 0
+            ? `aucun projet mis en avant, les ${HOME_FEATURED_MAX} premiers de la liste sont affichés.`
+            : `${Math.min(featuredOnline.length, HOME_FEATURED_MAX)} réalisation${featuredOnline.length > 1 ? "s" : ""} affichée${featuredOnline.length > 1 ? "s" : ""}`}
+          {featuredOnline.length > HOME_FEATURED_MAX &&
+            ` sur ${featuredOnline.length} mises en avant (seules les ${HOME_FEATURED_MAX} premières de la liste apparaissent).`}
+        </span>
       </div>
 
-      <div className="flex gap-1 mb-6 bg-gray-100 p-1 rounded-lg w-fit">
-        {tabs.map((tab) => (
-          <button
-            key={tab.id}
-            onClick={() => setActiveTab(tab.id)}
-            className={`px-3 py-1.5 text-sm rounded-md transition-colors ${
-              activeTab === tab.id
-                ? "bg-white text-[#2D2D2D] shadow-sm font-medium"
-                : "text-gray-500 hover:text-gray-700"
-            }`}
-          >
-            {tab.label}
-            <span className={`ml-1.5 text-xs ${
-              activeTab === tab.id ? "text-gray-500" : "text-gray-400"
-            }`}>
-              {tab.count}
-            </span>
-          </button>
-        ))}
-      </div>
-
-      <div className="mb-8">
-        <div className="flex items-center gap-2 mb-2">
-          <label
-            htmlFor="admin-notes"
-            className="text-sm font-medium text-gray-600"
-          >
-            Notes personnelles
-          </label>
-          {savingNotes && (
-            <span className="text-xs text-gray-400">Sauvegarde...</span>
-          )}
-        </div>
-        <textarea
-          id="admin-notes"
-          value={notes}
-          onChange={(e) => handleNotesChange(e.target.value)}
-          placeholder="Ex. : Titres des projets à ajouter, idées de posts..."
-          rows={14}
-          className="w-full px-3 py-2 text-sm text-[#2D2D2D] bg-white border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#219CB8]/30 focus:border-[#219CB8] resize-y min-h-[80px]"
-        />
-      </div>
-
-      {/* Export Markdown */}
-      <div className="mb-8 p-4 bg-white rounded-lg border border-gray-200">
-        <div className="flex items-center justify-between mb-3">
-          <div>
-            <h2 className="text-sm font-medium text-gray-600">
-              Export Markdown
-            </h2>
-            <p className="text-xs text-gray-400 mt-0.5">
-              Récupérer tous les titres et textes des articles publiés
-            </p>
-          </div>
-          <div className="flex items-center gap-2">
-            {exportedMarkdown && (
-              <button
-                onClick={handleCopyMarkdown}
-                className="px-3 py-1.5 text-sm bg-green-100 text-green-700 rounded hover:bg-green-200 transition-colors"
-              >
-                Copier
-              </button>
-            )}
+      {/* Recherche et filtres */}
+      <div className="mb-4 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+        <div role="tablist" aria-label="Filtrer les projets" className="flex flex-wrap gap-2">
+          {FILTERS.map((f) => (
             <button
-              onClick={handleExportMarkdown}
-              disabled={exporting}
-              className="px-3 py-1.5 text-sm bg-[#219CB8] text-white rounded hover:bg-[#1a7a91] transition-colors disabled:opacity-50"
+              key={f.id}
+              type="button"
+              role="tab"
+              aria-selected={filter === f.id}
+              onClick={() => setFilter(f.id)}
+              className={cx(
+                "inline-flex items-center gap-1.5 rounded-full border px-3 py-1 font-mono text-xs transition-colors",
+                "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
+                filter === f.id ? "border-ink bg-ink text-white" : "border-ink/40 bg-white text-ink hover:border-ink",
+              )}
             >
-              {exporting ? "Export..." : "Générer"}
+              {f.label}
+              <span className={filter === f.id ? "text-white/60" : "text-muted"}>{counts[f.id]}</span>
             </button>
-          </div>
+          ))}
         </div>
-        {exportedMarkdown && (
-          <textarea
-            readOnly
-            value={exportedMarkdown}
-            rows={10}
-            className="w-full px-3 py-2 text-sm text-[#2D2D2D] bg-gray-50 border border-gray-200 rounded-lg font-mono resize-y"
+        <label className="relative block md:w-72">
+          <span className="sr-only">Rechercher un projet</span>
+          <span className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted">
+            <Icon.search />
+          </span>
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Titre, structure, tag…"
+            className={cx(inputClass, "pl-9 text-sm")}
           />
-        )}
+        </label>
       </div>
 
-      {error && (
-        <div className="mb-6 p-3 text-sm text-red-600 bg-red-50 rounded-md">
-          {error}
-          <button
-            onClick={() => setError("")}
-            className="ml-2 underline"
-          >
-            Fermer
-          </button>
-        </div>
-      )}
+      <p className="mb-3 font-mono text-[11px] text-muted">
+        {canReorder
+          ? "Glisser la poignée pour réordonner (ou Espace puis flèches au clavier). L’ordre est celui du site."
+          : "Effacer la recherche pour réordonner."}
+      </p>
 
-      {saving && (
-        <div className="mb-4 p-2 text-sm text-blue-600 bg-blue-50 rounded-md text-center">
-          Sauvegarde en cours...
-        </div>
-      )}
-
-      {filteredPosts.length === 0 ? (
-        <div className="text-center py-12 bg-white rounded-lg border border-gray-200">
-          <p className="text-gray-500 mb-4">
-            {posts.length === 0
-              ? "Aucun post pour le moment"
-              : activeTab === "published"
-                ? "Aucun post publié"
-                : "Aucun brouillon"}
-          </p>
-          {posts.length === 0 && (
-            <Link
-              href="/admin/posts/new"
-              className="text-[#219CB8] hover:underline"
-            >
-              Créer votre premier post
+      {visiblePosts.length === 0 ? (
+        <EmptyState title={posts.length === 0 ? "Aucun projet pour l’instant" : "Aucun projet ne correspond"}>
+          {posts.length === 0 ? (
+            <Link href="/admin/posts/new" className="underline underline-offset-4 hover:text-accent">
+              Créer le premier projet
             </Link>
+          ) : (
+            "Essaie un autre filtre ou une autre recherche."
           )}
-        </div>
+        </EmptyState>
       ) : (
         <DragDropContext onDragEnd={handleDragEnd}>
-          <Droppable droppableId="posts">
+          <Droppable droppableId="posts" isDropDisabled={!canReorder}>
             {(provided) => (
-              <div
-                {...provided.droppableProps}
-                ref={provided.innerRef}
-                className="space-y-2"
-              >
-                {filteredPosts.map((post, index) => (
-                  <Draggable
-                    key={post.id}
-                    draggableId={post.id}
-                    index={index}
-                  >
-                    {(provided, snapshot) => (
-                      <div
-                        ref={provided.innerRef}
-                        {...provided.draggableProps}
-                        className={`bg-white rounded-lg border ${
-                          snapshot.isDragging
-                            ? "border-[#219CB8] shadow-lg"
-                            : "border-gray-200"
-                        } p-4 flex items-center gap-4 transition-shadow`}
+              <ul ref={provided.innerRef} {...provided.droppableProps} className="space-y-2">
+                {visiblePosts.map((post, index) => (
+                  <Draggable key={post.id} draggableId={post.id} index={index} isDragDisabled={!canReorder}>
+                    {(drag, snapshot) => (
+                      <li
+                        ref={drag.innerRef}
+                        {...drag.draggableProps}
+                        className={cx(
+                          "group flex items-center gap-3 rounded-xl border bg-white p-2.5 pr-3 transition-shadow sm:gap-4",
+                          snapshot.isDragging ? "border-ink shadow-[4px_4px_0_0_rgba(31,30,27,1)]" : "border-ink/25 hover:border-ink",
+                          post.draft && "bg-card",
+                        )}
                       >
-                        <div
-                          {...provided.dragHandleProps}
-                          className="cursor-grab active:cursor-grabbing text-gray-400 hover:text-gray-600"
+                        <span
+                          {...drag.dragHandleProps}
+                          aria-label={`Déplacer ${post.title || "ce projet"}`}
+                          className={cx(
+                            "shrink-0 rounded p-1 text-muted",
+                            canReorder ? "cursor-grab hover:text-ink active:cursor-grabbing" : "cursor-not-allowed opacity-30",
+                          )}
                         >
-                          <svg
-                            className="w-5 h-5"
-                            fill="none"
-                            stroke="currentColor"
-                            viewBox="0 0 24 24"
-                          >
-                            <path
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              strokeWidth={2}
-                              d="M4 8h16M4 16h16"
-                            />
-                          </svg>
-                        </div>
+                          <Icon.grip />
+                        </span>
 
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-center gap-2">
-                            <h3 className="font-medium text-[#2D2D2D] truncate">
-                              {post.title || "Sans titre"}
-                            </h3>
-                            {post.draft ? (
-                              <span className="px-2 py-0.5 text-xs bg-yellow-100 text-yellow-700 rounded">
-                                Brouillon
-                              </span>
-                            ) : (
-                              <span className="px-2 py-0.5 text-xs bg-green-100 text-green-700 rounded">
-                                En ligne
-                              </span>
-                            )}
-                          </div>
-                          <div className="flex items-center gap-2 mt-1">
-                            <p className="text-sm text-gray-500 truncate">
-                              /{post.slug || post.id}
-                            </p>
-                            {post.tags && post.tags.length > 0 && (
-                              <div className="flex items-center gap-1 flex-wrap">
-                                {post.tags.map((tag) => (
-                                  <span
-                                    key={tag}
-                                    className="px-1.5 py-0.5 text-xs bg-[#219CB8]/10 text-[#219CB8] rounded"
-                                  >
-                                    {tag}
-                                  </span>
-                                ))}
-                              </div>
-                            )}
-                          </div>
-                        </div>
+                        <Thumbnail post={post} />
 
-                        <div className="flex items-center gap-2">
+                        <div className="min-w-0 flex-1">
                           <Link
                             href={`/admin/posts/${post.id}`}
-                            className="px-3 py-1.5 text-sm bg-gray-100 text-gray-700 rounded hover:bg-gray-200 transition-colors"
+                            className="block truncate font-semibold text-ink underline-offset-4 hover:text-accent hover:underline"
                           >
-                            Modifier
+                            {post.title || "Sans titre"}
                           </Link>
-                          <button
-                            onClick={() => handleDelete(post.id, post.title)}
-                            className="px-3 py-1.5 text-sm text-red-600 hover:bg-red-50 rounded transition-colors"
-                          >
-                            Supprimer
-                          </button>
+                          <p className="mt-0.5 truncate font-mono text-[11px] text-muted">
+                            {[formatProjectMeta({ structure: post.structure, role: post.role, date: post.date }), `/${post.slug || post.id}`]
+                              .filter(Boolean)
+                              .join("  ·  ")}
+                          </p>
+                          {post.tags.length > 0 && (
+                            <div className="mt-1.5 hidden flex-wrap gap-1 sm:flex">
+                              {post.tags.map((tag) => (
+                                <Badge key={tag}>{tag}</Badge>
+                              ))}
+                            </div>
+                          )}
                         </div>
-                      </div>
+
+                        <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+                          <button
+                            type="button"
+                            disabled={busyId === post.id}
+                            onClick={() =>
+                              patchPost(post, { draft: !post.draft }, post.draft ? "Projet mis en ligne" : "Projet repassé en brouillon")
+                            }
+                            title={post.draft ? "Mettre en ligne" : "Repasser en brouillon"}
+                            className="rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-50"
+                          >
+                            {post.draft ? <Badge tone="draft">Brouillon</Badge> : <Badge tone="live">En ligne</Badge>}
+                          </button>
+                          <IconButton
+                            label={post.featured ? "Retirer de l’accueil" : "Mettre en avant sur l’accueil"}
+                            aria-pressed={post.featured}
+                            disabled={busyId === post.id}
+                            onClick={() =>
+                              patchPost(post, { featured: !post.featured }, post.featured ? "Retiré de l’accueil" : "Mis en avant sur l’accueil")
+                            }
+                            className={post.featured ? "text-accent hover:text-accent" : ""}
+                          >
+                            <Icon.star filled={post.featured} />
+                          </IconButton>
+                          {!post.draft && (
+                            <a
+                              href={`/posts/${post.slug || post.id}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              aria-label={`Voir « ${post.title || "Sans titre"} » sur le site`}
+                              title="Voir sur le site"
+                              className="hidden h-8 w-8 items-center justify-center rounded-full text-muted hover:text-ink sm:inline-flex"
+                            >
+                              <Icon.external />
+                            </a>
+                          )}
+                          <IconButton label={`Supprimer « ${post.title || "Sans titre"} »`} tone="danger" onClick={() => handleDelete(post)}>
+                            <Icon.trash />
+                          </IconButton>
+                        </div>
+                      </li>
                     )}
                   </Draggable>
                 ))}
                 {provided.placeholder}
-              </div>
+              </ul>
             )}
           </Droppable>
         </DragDropContext>
       )}
-    </div>
+    </>
+  );
+}
+
+function Thumbnail({ post }: { post: Post }) {
+  const url = getCloudinaryUrl(post.photoKey, "thumbnail");
+  return (
+    <Link
+      href={`/admin/posts/${post.id}`}
+      tabIndex={-1}
+      aria-hidden="true"
+      className="relative block h-12 w-16 shrink-0 overflow-hidden rounded-md border border-ink/20 bg-paper"
+    >
+      {url ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={url} alt="" className="h-full w-full object-cover" loading="lazy" />
+      ) : (
+        <span className="flex h-full w-full items-center justify-center text-muted">
+          <Icon.image />
+        </span>
+      )}
+      {post.photoCount > 0 && (
+        <span className="absolute right-0.5 bottom-0.5 rounded bg-ink/80 px-1 font-mono text-[9px] leading-3 text-white">
+          {post.photoCount}
+        </span>
+      )}
+    </Link>
   );
 }

@@ -1,13 +1,11 @@
 "use client";
 
-import { useState, useRef } from "react";
+import { useState } from "react";
+import { DragDropContext, Draggable, Droppable, type DropResult } from "@hello-pangea/dnd";
 import { getCloudinaryUrl } from "@/lib/cloudinary";
-import {
-  DragDropContext,
-  Droppable,
-  Draggable,
-  DropResult,
-} from "@hello-pangea/dnd";
+import { useFeedback } from "./AdminFeedback";
+import { adminFetch } from "./useRequireSession";
+import { Icon, IconButton, cx } from "./ui";
 
 export interface Photo {
   id: string;
@@ -24,101 +22,76 @@ interface PhotosManagerProps {
   altText?: string;
 }
 
-export default function PhotosManager({
-  postId,
-  photos,
-  onRefresh,
-  altText,
-}: PhotosManagerProps) {
-  const [uploading, setUploading] = useState(false);
+/** Galerie d'un projet : ajout (plusieurs fichiers, glisser-déposer), suppression, réordonnancement. */
+export default function PhotosManager({ postId, photos, onRefresh, altText }: PhotosManagerProps) {
+  const { toast, confirm } = useFeedback();
+  const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [reordering, setReordering] = useState(false);
-  const [error, setError] = useState("");
-  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [dragOver, setDragOver] = useState(false);
 
-  const handleAdd = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file || !file.type.startsWith("image/")) {
-      setError("Veuillez sélectionner une image (JPEG, PNG, etc.)");
+  const uploadFiles = async (fileList: FileList | null | undefined) => {
+    const files = Array.from(fileList ?? []).filter((f) => f.type.startsWith("image/"));
+    if (files.length === 0) {
+      toast("Choisis une ou plusieurs images (JPEG, PNG, WebP…)", "error");
       return;
     }
-    setError("");
-    setUploading(true);
-    try {
-      const formData = new FormData();
-      formData.append("file", file);
-
-      const res = await fetch(`/api/admin/posts/${postId}/photos`, {
-        method: "POST",
-        body: formData,
-      });
-
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Erreur upload");
-
-      onRefresh();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Erreur lors de l'ajout");
-    } finally {
-      setUploading(false);
-      e.target.value = "";
+    let failed = 0;
+    setProgress({ done: 0, total: files.length });
+    // Envoi l'un après l'autre : l'ordre d'ajout reste celui de la sélection.
+    for (const [i, file] of files.entries()) {
+      try {
+        const formData = new FormData();
+        formData.append("file", file);
+        await adminFetch(`/api/admin/posts/${postId}/photos`, { method: "POST", body: formData });
+      } catch {
+        failed++;
+      }
+      setProgress({ done: i + 1, total: files.length });
     }
+    setProgress(null);
+    const added = files.length - failed;
+    if (added > 0) toast(added > 1 ? `${added} photos ajoutées` : "Photo ajoutée");
+    if (failed > 0) toast(`${failed} photo${failed > 1 ? "s n’ont" : " n’a"} pas pu être envoyée${failed > 1 ? "s" : ""}`, "error");
+    onRefresh();
   };
 
-  const handleDelete = async (attachmentId: string) => {
-    if (!confirm("Supprimer cette photo ?")) return;
-    setDeletingId(attachmentId);
-    setError("");
+  const handleDelete = async (photo: Photo) => {
+    const ok = await confirm({
+      title: "Supprimer cette photo ?",
+      message: "Elle sera retirée de la galerie du projet.",
+      confirmLabel: "Supprimer",
+      danger: true,
+    });
+    if (!ok) return;
+    setDeletingId(photo.attachmentId);
     try {
-      const res = await fetch(
-        `/api/admin/posts/${postId}/photos/${attachmentId}`,
-        { method: "DELETE" }
-      );
-      if (!res.ok) {
-        const data = await res.json();
-        throw new Error(data.error || "Erreur suppression");
-      }
+      await adminFetch(`/api/admin/posts/${postId}/photos/${photo.attachmentId}`, { method: "DELETE" });
+      toast("Photo supprimée");
       onRefresh();
-    } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Erreur lors de la suppression"
-      );
+    } catch (e) {
+      toast(e instanceof Error ? e.message : "Suppression impossible", "error");
     } finally {
       setDeletingId(null);
     }
   };
 
   const handleDragEnd = async (result: DropResult) => {
-    if (
-      reordering ||
-      !result.destination ||
-      result.destination.index === result.source.index
-    ) {
-      return;
-    }
-
+    if (reordering || !result.destination || result.destination.index === result.source.index) return;
     const newOrder = [...photos];
     const [removed] = newOrder.splice(result.source.index, 1);
     newOrder.splice(result.destination.index, 0, removed);
-
-    const blobIds = newOrder.map((p) => p.blobId);
     setReordering(true);
-    setError("");
     try {
-      const res = await fetch(`/api/admin/posts/${postId}/photos/reorder`, {
+      await adminFetch(`/api/admin/posts/${postId}/photos/reorder`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ blobIds }),
+        body: JSON.stringify({ blobIds: newOrder.map((p) => p.blobId) }),
       });
-      if (!res.ok) {
-        const data = await res.json();
-        throw new Error(data.error || "Erreur réorganisation");
-      }
+      toast("Ordre des photos enregistré");
       onRefresh();
-    } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Erreur lors de la réorganisation"
-      );
+    } catch (e) {
+      toast(e instanceof Error ? e.message : "Réorganisation impossible", "error");
     } finally {
       setReordering(false);
     }
@@ -126,135 +99,92 @@ export default function PhotosManager({
 
   return (
     <div>
-      <label className="block text-sm font-medium text-[#2D2D2D] mb-2">
-        Photos
-      </label>
-
-      {error && (
-        <div className="mb-3 p-2 text-sm text-red-600 bg-red-50 rounded-md">
-          {error}
-        </div>
-      )}
-
-      <div className="flex flex-wrap gap-3 items-start">
-        <DragDropContext onDragEnd={handleDragEnd}>
-          <Droppable droppableId="photos" direction="horizontal">
-            {(provided) => (
-              <div
-                ref={provided.innerRef}
-                {...provided.droppableProps}
-                className="flex flex-wrap gap-3"
-              >
-                {photos.map((photo, index) => {
-                  const url = getCloudinaryUrl(photo.key, "thumbnail");
-                  if (!url) return null;
-
-                  return (
-                    <Draggable
-                      key={photo.attachmentId}
-                      draggableId={photo.attachmentId}
-                      index={index}
-                    >
-                      {(provided) => (
-                        <div
-                          ref={provided.innerRef}
-                          {...provided.draggableProps}
-                          {...provided.dragHandleProps}
-                          className="relative group flex-shrink-0"
+      <DragDropContext onDragEnd={handleDragEnd}>
+        <Droppable droppableId="photos" direction="horizontal">
+          {(provided) => (
+            <ul ref={provided.innerRef} {...provided.droppableProps} className="flex flex-wrap gap-3">
+              {photos.map((photo, index) => {
+                const url = getCloudinaryUrl(photo.key, "thumbnail");
+                if (!url) return null;
+                return (
+                  <Draggable key={photo.attachmentId} draggableId={photo.attachmentId} index={index}>
+                    {(drag, snapshot) => (
+                      <li
+                        ref={drag.innerRef}
+                        {...drag.draggableProps}
+                        {...drag.dragHandleProps}
+                        aria-label={`Photo ${index + 1}${index === 0 ? " (première de la galerie)" : ""}, glisser pour déplacer`}
+                        className={cx(
+                          "group relative h-28 w-28 shrink-0 cursor-grab overflow-hidden rounded-lg border bg-paper active:cursor-grabbing",
+                          snapshot.isDragging ? "border-ink shadow-[4px_4px_0_0_rgba(31,30,27,1)]" : "border-ink/30",
+                          deletingId === photo.attachmentId && "opacity-40",
+                        )}
+                      >
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={url} alt={altText || photo.filename || `Photo ${index + 1}`} className="h-full w-full object-cover" />
+                        <span className="absolute top-1.5 left-1.5 rounded bg-white/90 px-1.5 font-mono text-[10px] text-ink">
+                          {index + 1}
+                        </span>
+                        <IconButton
+                          label={`Supprimer la photo ${index + 1}`}
+                          tone="danger"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleDelete(photo);
+                          }}
+                          disabled={deletingId === photo.attachmentId}
+                          className="absolute top-1 right-1 h-7 w-7 border-ink/20 bg-white opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
                         >
-                          <div className="w-24 h-24 rounded-lg overflow-hidden border border-gray-200 bg-gray-100 shadow-sm">
-                            {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img
-                              src={url}
-                              alt={altText || photo.filename || `Photo ${index + 1}`}
-                              className="w-full h-full object-cover"
-                            />
-                          </div>
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              handleDelete(photo.attachmentId);
-                            }}
-                            disabled={deletingId === photo.attachmentId}
-                            className="absolute -top-1 -right-1 z-10 w-6 h-6 flex items-center justify-center bg-red-500 text-white rounded-full hover:bg-red-600 opacity-0 group-hover:opacity-100 transition-opacity disabled:opacity-50"
-                            title="Supprimer"
-                          >
-                            <svg
-                              className="w-4 h-4"
-                              fill="none"
-                              viewBox="0 0 24 24"
-                              stroke="currentColor"
-                              strokeWidth={2.5}
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                            >
-                              <path d="M18 6L6 18M6 6l12 12" />
-                            </svg>
-                          </button>
-                          <div
-                            className="absolute bottom-0 left-0 right-0 py-1 flex justify-center bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity cursor-grab active:cursor-grabbing rounded-b-lg"
-                            title="Glisser pour réorganiser"
-                          >
-                            <svg
-                              className="w-4 h-4 text-white"
-                              fill="none"
-                              viewBox="0 0 24 24"
-                              stroke="currentColor"
-                            >
-                              <path
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                strokeWidth={2}
-                                d="M4 8h16M4 16h16"
-                              />
-                            </svg>
-                          </div>
-                        </div>
-                      )}
-                    </Draggable>
-                  );
-                })}
-                {provided.placeholder}
-              </div>
-            )}
-          </Droppable>
-        </DragDropContext>
+                          <Icon.close />
+                        </IconButton>
+                      </li>
+                    )}
+                  </Draggable>
+                );
+              })}
+              {provided.placeholder}
 
-        <label className="w-24 h-24 flex flex-col items-center justify-center border-2 border-dashed border-gray-300 rounded-lg cursor-pointer hover:border-[#219CB8] hover:bg-gray-50 transition-colors">
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept="image/*"
-            onChange={handleAdd}
-            disabled={uploading}
-            className="hidden"
-          />
-          {uploading ? (
-            <span className="text-xs text-gray-500">Envoi...</span>
-          ) : (
-            <>
-              <svg
-                className="w-8 h-8 text-gray-400 mb-1"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M12 4v16m8-8H4"
-                />
-              </svg>
-              <span className="text-xs text-gray-500">Ajouter</span>
-            </>
+              <li>
+                <label
+                  onDragOver={(e) => {
+                    e.preventDefault();
+                    setDragOver(true);
+                  }}
+                  onDragLeave={() => setDragOver(false)}
+                  onDrop={(e) => {
+                    e.preventDefault();
+                    setDragOver(false);
+                    uploadFiles(e.dataTransfer.files);
+                  }}
+                  className={cx(
+                    "flex h-28 w-28 cursor-pointer flex-col items-center justify-center gap-1 rounded-lg border-2 border-dashed px-2 text-center transition-colors",
+                    "focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent",
+                    dragOver ? "border-accent bg-paper" : "border-ink/30 hover:border-ink hover:bg-paper",
+                  )}
+                >
+                  <input
+                    type="file"
+                    accept="image/*"
+                    multiple
+                    disabled={progress !== null}
+                    className="sr-only"
+                    onChange={(e) => {
+                      uploadFiles(e.target.files);
+                      e.target.value = "";
+                    }}
+                  />
+                  <span className="text-muted"><Icon.plus /></span>
+                  <span className="font-mono text-[11px] leading-tight text-ink-soft">
+                    {progress ? `Envoi ${progress.done}/${progress.total}` : "Ajouter des photos"}
+                  </span>
+                </label>
+              </li>
+            </ul>
           )}
-        </label>
-      </div>
-
-      <p className="text-xs text-gray-500 mt-2">
-        Glissez les miniatures pour réorganiser l&apos;ordre des photos.
+        </Droppable>
+      </DragDropContext>
+      <p className="mt-3 text-xs text-muted">
+        Plusieurs fichiers à la fois, ou glisser-déposer depuis l’ordinateur. Glisser une miniature pour changer l’ordre.
       </p>
     </div>
   );

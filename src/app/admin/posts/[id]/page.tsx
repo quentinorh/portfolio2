@@ -1,158 +1,88 @@
 "use client";
 
-import { useEffect, useState, useCallback, use } from "react";
-import { useSession } from "next-auth/react";
+import { use, useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
-import PostForm from "../../components/PostForm";
+import { useFeedback } from "../../components/AdminFeedback";
+import PostEditor, { type EditablePost, type PostFormData } from "../../components/PostEditor";
+import { adminFetch, useRequireSession } from "../../components/useRequireSession";
+import { ButtonLink, EmptyState, LoadingState, PageHeading } from "../../components/ui";
 
-interface Photo {
-  id: string;
-  attachmentId: string;
-  blobId: string;
-  key: string | null;
-  filename: string | null;
-}
-
-interface Post {
-  id: string;
-  title: string | null;
-  description: string | null;
-  source: string | null;
-  script: string | null;
-  date: string | null;
-  draft: boolean;
-  featured: boolean;
-  slug: string | null;
-  alt_text: string | null;
-  structure: string | null;
-  role: string | null;
-  photos?: Photo[];
-  cover?: Photo | null;
-  tags?: string[];
-}
-
-export default function EditPostPage({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
+export default function EditPostPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
-  const { status } = useSession();
+  const status = useRequireSession();
   const router = useRouter();
-  const [post, setPost] = useState<Post | null>(null);
+  const { toast, confirm } = useFeedback();
+  const [post, setPost] = useState<(EditablePost & { id: string }) | null>(null);
   const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState("");
-
-  // Rediriger vers login si pas de session
-  useEffect(() => {
-    if (status === "unauthenticated") {
-      router.push("/admin/login");
-    }
-  }, [status, router]);
+  const [notFound, setNotFound] = useState(false);
 
   const fetchPost = useCallback(async () => {
     try {
-      const res = await fetch(`/api/admin/posts/${id}`);
-      if (res.status === 401) {
-        router.push("/admin/login");
-        return;
-      }
-      if (!res.ok) throw new Error("Post non trouvé");
-      const data = await res.json();
-      setPost(data);
+      setPost(await adminFetch<EditablePost & { id: string }>(`/api/admin/posts/${id}`));
     } catch (e) {
-      setError("Erreur lors du chargement du post");
-      console.error(e);
+      setNotFound(true);
+      toast(e instanceof Error ? e.message : "Projet introuvable", "error");
     } finally {
       setLoading(false);
     }
-  }, [id, router]);
+  }, [id, toast]);
 
   useEffect(() => {
-    if (status === "authenticated") {
-      fetchPost();
-    }
+    if (status === "authenticated") fetchPost();
   }, [status, fetchPost]);
 
-  const handleSubmit = async (data: Record<string, unknown>) => {
-    setSaving(true);
-    setError("");
-
+  const handleSave = async (data: PostFormData) => {
     try {
-      const res = await fetch(`/api/admin/posts/${id}`, {
+      await adminFetch(`/api/admin/posts/${id}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data),
       });
-
-      if (!res.ok) {
-        const err = await res.json();
-        throw new Error(err.error || "Erreur mise à jour");
-      }
-
-      router.push("/admin");
-      router.refresh();
+      toast("Projet enregistré");
+      setPost((prev) => (prev ? { ...prev, title: data.title, slug: data.slug, draft: data.draft } : prev));
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Erreur lors de la mise à jour");
-    } finally {
-      setSaving(false);
+      toast(e instanceof Error ? e.message : "Enregistrement impossible", "error");
+      throw e;
     }
   };
 
-  // Afficher le chargement pendant la vérification
-  if (status === "loading" || loading) {
-    return (
-      <div className="max-w-3xl mx-auto px-4 py-12">
-        <div className="text-center text-gray-500">Chargement...</div>
-      </div>
-    );
-  }
+  const handleDelete = async () => {
+    const ok = await confirm({
+      title: `Supprimer « ${post?.title || "Sans titre"} » ?`,
+      message: "Le projet et ses informations seront supprimés définitivement. Cette action est irréversible.",
+      confirmLabel: "Supprimer",
+      danger: true,
+    });
+    if (!ok) return;
+    try {
+      await adminFetch(`/api/admin/posts/${id}`, { method: "DELETE" });
+      toast("Projet supprimé");
+      router.push("/admin");
+    } catch (e) {
+      toast(e instanceof Error ? e.message : "Suppression impossible", "error");
+    }
+  };
 
-  if (status === "unauthenticated") {
-    return null;
-  }
+  if (status !== "authenticated" || loading) return <LoadingState />;
 
-  if (!post) {
+  if (notFound || !post) {
     return (
-      <div className="max-w-3xl mx-auto px-4 py-12">
-        <div className="text-center">
-          <p className="text-red-600 mb-4">{error || "Post non trouvé"}</p>
-          <Link href="/admin" className="text-[#219CB8] hover:underline">
-            Retour aux posts
-          </Link>
-        </div>
-      </div>
+      <EmptyState title="Projet introuvable">
+        <ButtonLink href="/admin" variant="secondary" size="sm">
+          Retour aux projets
+        </ButtonLink>
+      </EmptyState>
     );
   }
 
   return (
-    <div className="max-w-3xl mx-auto px-4 py-8">
-      <div className="mb-8">
-        <Link
-          href="/admin"
-          className="text-sm text-gray-500 hover:text-[#219CB8] transition-colors"
-        >
-          ← Retour aux posts
-        </Link>
-        <h1 className="text-2xl font-medium text-[#2D2D2D] mt-4">
-          Modifier le post
-        </h1>
-      </div>
-
-      {error && (
-        <div className="mb-6 p-3 text-sm text-red-600 bg-red-50 rounded-md">
-          {error}
-        </div>
-      )}
-
-      <PostForm
-        post={post}
-        onSubmit={handleSubmit}
-        saving={saving}
-        onPhotosRefresh={fetchPost}
+    <>
+      <PageHeading
+        back={{ href: "/admin", label: "Tous les projets" }}
+        title={post.title || "Sans titre"}
+        subtitle={post.draft ? "Brouillon" : `En ligne · /posts/${post.slug || post.id}`}
       />
-    </div>
+      <PostEditor post={post} onSave={handleSave} onPhotosRefresh={fetchPost} onDelete={handleDelete} />
+    </>
   );
 }
