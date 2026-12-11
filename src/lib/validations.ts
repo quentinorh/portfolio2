@@ -63,8 +63,16 @@ export const postSchema = z.object({
     .optional(),
 });
 
-// Schéma pour la mise à jour partielle (tous les champs optionnels)
-export const postUpdateSchema = postSchema.partial();
+// Schéma pour la mise à jour partielle (tous les champs optionnels).
+// Les valeurs par défaut de création (draft: true, featured: false) sont retirées :
+// avec zod 4, .partial() les conserverait et une mise à jour d'un seul champ
+// repasserait le projet en brouillon.
+export const postUpdateSchema = postSchema
+  .extend({
+    draft: z.boolean().optional(),
+    featured: z.boolean().optional(),
+  })
+  .partial();
 
 // Schéma pour l'ID (BigInt)
 export const idSchema = z
