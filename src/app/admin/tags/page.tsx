@@ -1,192 +1,161 @@
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
-import { useSession } from "next-auth/react";
-import { useRouter } from "next/navigation";
+import { useCallback, useEffect, useState } from "react";
+import { useFeedback } from "../components/AdminFeedback";
+import { adminFetch, useRequireSession } from "../components/useRequireSession";
+import { Button, EmptyState, Icon, IconButton, LoadingState, PageHeading, Panel, cx, inputClass } from "../components/ui";
 
 interface Tag {
   id: string;
   name: string;
+  /** Nombre de projets publiés qui portent ce tag. */
   count: number;
 }
 
 export default function AdminTagsPage() {
-  const { status } = useSession();
-  const router = useRouter();
+  const status = useRequireSession();
+  const { toast, confirm } = useFeedback();
   const [tags, setTags] = useState<Tag[]>([]);
   const [loading, setLoading] = useState(true);
   const [newTag, setNewTag] = useState("");
   const [saving, setSaving] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
-  const [error, setError] = useState("");
-
-  useEffect(() => {
-    if (status === "unauthenticated") {
-      router.push("/admin/login");
-    }
-  }, [status, router]);
 
   const fetchTags = useCallback(async () => {
     try {
-      const res = await fetch("/api/admin/tags");
-      if (res.status === 401) {
-        router.push("/admin/login");
-        return;
-      }
-      if (!res.ok) throw new Error("Erreur chargement");
-      const data = await res.json();
-      setTags(data);
-    } catch {
-      setError("Erreur lors du chargement des tags");
+      setTags(await adminFetch<Tag[]>("/api/admin/tags"));
+    } catch (e) {
+      toast(e instanceof Error ? e.message : "Chargement des tags impossible", "error");
     } finally {
       setLoading(false);
     }
-  }, [router]);
+  }, [toast]);
 
   useEffect(() => {
-    if (status === "authenticated") {
-      fetchTags();
-    }
+    if (status === "authenticated") fetchTags();
   }, [status, fetchTags]);
 
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newTag.trim()) return;
-
+    const name = newTag.trim();
+    if (!name) return;
     setSaving(true);
-    setError("");
-
     try {
-      const res = await fetch("/api/admin/tags", {
+      await adminFetch("/api/admin/tags", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: newTag.trim() }),
+        body: JSON.stringify({ name }),
       });
-
-      if (!res.ok) {
-        const data = await res.json();
-        throw new Error(data.error || "Erreur création");
-      }
-
       setNewTag("");
+      toast(`Tag « ${name} » créé`);
       fetchTags();
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Erreur lors de la création");
+    } catch (err) {
+      toast(err instanceof Error ? err.message : "Création impossible", "error");
     } finally {
       setSaving(false);
     }
   };
 
   const handleDelete = async (tag: Tag) => {
-    const message =
-      tag.count > 0
-        ? `Supprimer "${tag.name}" ? Ce tag est utilisé par ${tag.count} post${tag.count > 1 ? "s" : ""}. Il sera retiré de tous les posts.`
-        : `Supprimer "${tag.name}" ?`;
-
-    if (!confirm(message)) return;
-
+    const ok = await confirm({
+      title: `Supprimer le tag « ${tag.name} » ?`,
+      message:
+        tag.count > 0
+          ? `Il est utilisé par ${tag.count} projet${tag.count > 1 ? "s" : ""} publié${tag.count > 1 ? "s" : ""} et sera retiré de tous les projets. Le filtre correspondant disparaîtra de la page Projets.`
+          : "Il n’est utilisé par aucun projet publié.",
+      confirmLabel: "Supprimer",
+      danger: true,
+    });
+    if (!ok) return;
     setDeletingId(tag.id);
-    setError("");
-
     try {
-      const res = await fetch(`/api/admin/tags/${tag.id}`, {
-        method: "DELETE",
-      });
-
-      if (!res.ok) {
-        const data = await res.json();
-        throw new Error(data.error || "Erreur suppression");
-      }
-
+      await adminFetch(`/api/admin/tags/${tag.id}`, { method: "DELETE" });
+      toast(`Tag « ${tag.name} » supprimé`);
       fetchTags();
-    } catch (e) {
-      setError(
-        e instanceof Error ? e.message : "Erreur lors de la suppression"
-      );
+    } catch (err) {
+      toast(err instanceof Error ? err.message : "Suppression impossible", "error");
     } finally {
       setDeletingId(null);
     }
   };
 
-  if (status === "loading" || loading) {
-    return (
-      <div className="max-w-3xl mx-auto px-4 py-12">
-        <div className="text-center text-gray-500">Chargement...</div>
-      </div>
-    );
-  }
+  if (status !== "authenticated" || loading) return <LoadingState />;
 
-  if (status === "unauthenticated") {
-    return null;
-  }
+  const unused = tags.filter((t) => t.count === 0).length;
 
   return (
-    <div className="max-w-3xl mx-auto px-4 py-8">
-      <div className="mb-8">
-        <h1 className="text-2xl font-medium text-[#2D2D2D]">Tags</h1>
-        <p className="text-sm text-gray-500 mt-1">
-          Gérez les tags disponibles pour classer vos posts.
-        </p>
-      </div>
+    <>
+      <PageHeading
+        title="Tags"
+        subtitle={`${tags.length} tag${tags.length > 1 ? "s" : ""}${unused ? ` · ${unused} sans projet publié` : ""}`}
+      />
 
-      {error && (
-        <div className="mb-6 p-3 text-sm text-red-600 bg-red-50 rounded-md">
-          {error}
-          <button onClick={() => setError("")} className="ml-2 underline">
-            Fermer
-          </button>
-        </div>
-      )}
+      <div className="grid items-start gap-6 lg:grid-cols-[20rem_minmax(0,1fr)]">
+        <Panel title="Nouveau tag" description="Il apparaîtra comme filtre sur la page Projets dès qu’un projet publié le porte.">
+          <form onSubmit={handleCreate} className="space-y-3">
+            <label htmlFor="new-tag-name" className="sr-only">Nom du tag</label>
+            <input
+              id="new-tag-name"
+              type="text"
+              value={newTag}
+              onChange={(e) => setNewTag(e.target.value)}
+              placeholder="Électronique"
+              className={inputClass}
+            />
+            <Button type="submit" disabled={saving || !newTag.trim()} className="w-full">
+              <Icon.plus /> {saving ? "Ajout…" : "Ajouter"}
+            </Button>
+          </form>
+        </Panel>
 
-      {/* Formulaire d'ajout */}
-      <form onSubmit={handleCreate} className="mb-8">
-        <div className="flex gap-2">
-          <input
-            type="text"
-            value={newTag}
-            onChange={(e) => setNewTag(e.target.value)}
-            placeholder="Nouveau tag..."
-            className="flex-1 px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#219CB8] focus:border-transparent"
-          />
-          <button
-            type="submit"
-            disabled={saving || !newTag.trim()}
-            className="px-5 py-2 bg-[#219CB8] text-white font-medium rounded-md hover:bg-[#1a7a91] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            {saving ? "Ajout..." : "Ajouter"}
-          </button>
-        </div>
-      </form>
-
-      {/* Liste des tags */}
-      {tags.length === 0 ? (
-        <div className="text-center py-12 bg-white rounded-lg border border-gray-200">
-          <p className="text-gray-500">Aucun tag pour le moment</p>
-        </div>
-      ) : (
-        <div className="space-y-2">
-          {tags.map((tag) => (
-            <div
-              key={tag.id}
-              className="flex items-center justify-between bg-white rounded-lg border border-gray-200 px-4 py-3"
-            >
-              <div className="flex items-center gap-3">
-                <span className="font-medium text-[#2D2D2D]">{tag.name}</span>
-                <span className="text-xs text-gray-400">
-                  {tag.count} post{tag.count !== 1 ? "s" : ""}
-                </span>
-              </div>
-              <button
-                onClick={() => handleDelete(tag)}
-                disabled={deletingId === tag.id}
-                className="px-3 py-1.5 text-sm text-red-600 hover:bg-red-50 rounded transition-colors disabled:opacity-50"
+        {tags.length === 0 ? (
+          <EmptyState title="Aucun tag pour l’instant" />
+        ) : (
+          <ul className="grid gap-2 sm:grid-cols-2">
+            {tags.map((tag) => (
+              <li
+                key={tag.id}
+                className={cx(
+                  "flex items-center justify-between gap-3 rounded-xl border bg-white px-4 py-3",
+                  tag.count === 0 ? "border-dashed border-ink/30" : "border-ink/25",
+                  deletingId === tag.id && "opacity-40",
+                )}
               >
-                {deletingId === tag.id ? "..." : "Supprimer"}
-              </button>
-            </div>
-          ))}
-        </div>
-      )}
-    </div>
+                <div className="min-w-0">
+                  <p className="truncate font-semibold text-ink">{tag.name}</p>
+                  <p className="font-mono text-[11px] text-muted">
+                    {tag.count === 0
+                      ? "Aucun projet publié"
+                      : `${tag.count} projet${tag.count > 1 ? "s" : ""} publié${tag.count > 1 ? "s" : ""}`}
+                  </p>
+                </div>
+                <div className="flex shrink-0 items-center gap-1">
+                  {tag.count > 0 && (
+                    <a
+                      href={`/projets?tag=${encodeURIComponent(tag.name)}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`Voir les projets « ${tag.name} » sur le site`}
+                      title="Voir sur le site"
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-full text-muted hover:text-ink"
+                    >
+                      <Icon.external />
+                    </a>
+                  )}
+                  <IconButton
+                    label={`Supprimer le tag « ${tag.name} »`}
+                    tone="danger"
+                    disabled={deletingId === tag.id}
+                    onClick={() => handleDelete(tag)}
+                  >
+                    <Icon.trash />
+                  </IconButton>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </>
   );
 }

@@ -1,8 +1,10 @@
 "use client";
 
+import { Suspense, useState } from "react";
+import Link from "next/link";
 import { signIn } from "next-auth/react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useState, Suspense } from "react";
+import { Button, Field, inputClass } from "../components/ui";
 
 function LoginForm() {
   const router = useRouter();
@@ -18,85 +20,69 @@ function LoginForm() {
     e.preventDefault();
     setError("");
     setLoading(true);
-
     try {
-      const result = await signIn("credentials", {
-        email,
-        password,
-        redirect: false,
-      });
-
+      const result = await signIn("credentials", { email, password, redirect: false });
       if (result?.error) {
-        setError("Email ou mot de passe incorrect");
+        setError("E-mail ou mot de passe incorrect.");
       } else {
         router.push(callbackUrl);
         router.refresh();
       }
     } catch {
-      setError("Une erreur est survenue");
+      setError("Une erreur est survenue, réessaie.");
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[#F9F9F7]">
-      <div className="w-full max-w-md p-8 bg-white rounded-lg shadow-md">
-        <h1 className="text-2xl font-medium text-center mb-8 text-[#2D2D2D]">
-          Administration
-        </h1>
+    <div className="flex min-h-screen items-center justify-center bg-paper px-4">
+      <div className="w-full max-w-sm">
+        <p className="font-display text-3xl text-ink">Quentin Orhant</p>
+        <p className="mt-1 font-mono text-sm text-accent">Administration</p>
 
-        <form onSubmit={handleSubmit} className="space-y-6">
+        <form
+          onSubmit={handleSubmit}
+          className="mt-8 space-y-5 rounded-xl border border-ink bg-white p-6 shadow-[6px_6px_0_0_rgba(31,30,27,1)]"
+        >
           {error && (
-            <div className="p-3 text-sm text-red-600 bg-red-50 rounded-md">
+            <p role="alert" className="rounded-lg border border-accent bg-white px-3 py-2 text-sm text-accent">
               {error}
-            </div>
+            </p>
           )}
 
-          <div>
-            <label
-              htmlFor="email"
-              className="block text-sm font-medium text-[#2D2D2D] mb-2"
-            >
-              Email
-            </label>
+          <Field label="E-mail" htmlFor="email">
             <input
               id="email"
               type="email"
+              autoComplete="username"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
-              className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#219CB8] focus:border-transparent"
-              placeholder="admin@example.com"
+              className={inputClass}
             />
-          </div>
+          </Field>
 
-          <div>
-            <label
-              htmlFor="password"
-              className="block text-sm font-medium text-[#2D2D2D] mb-2"
-            >
-              Mot de passe
-            </label>
+          <Field label="Mot de passe" htmlFor="password">
             <input
               id="password"
               type="password"
+              autoComplete="current-password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
-              className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#219CB8] focus:border-transparent"
-              placeholder="••••••••"
+              className={inputClass}
             />
-          </div>
+          </Field>
 
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full py-3 px-4 bg-[#2D2D2D] text-white font-medium rounded-md hover:bg-[#219CB8] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            {loading ? "Connexion..." : "Se connecter"}
-          </button>
+          <Button type="submit" disabled={loading} className="w-full">
+            {loading ? "Connexion…" : "Se connecter"}
+          </Button>
         </form>
+
+        <Link href="/" className="mt-6 inline-block font-mono text-xs text-ink-soft underline-offset-4 hover:text-accent hover:underline">
+          ← Retour au site
+        </Link>
       </div>
     </div>
   );
@@ -104,11 +90,7 @@ function LoginForm() {
 
 export default function LoginPage() {
   return (
-    <Suspense fallback={
-      <div className="min-h-screen flex items-center justify-center bg-[#F9F9F7]">
-        <div className="text-[#2D2D2D]">Chargement...</div>
-      </div>
-    }>
+    <Suspense fallback={<div className="min-h-screen bg-paper" />}>
       <LoginForm />
     </Suspense>
   );

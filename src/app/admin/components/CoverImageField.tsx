@@ -2,6 +2,9 @@
 
 import { useState } from "react";
 import { getCloudinaryUrl } from "@/lib/cloudinary";
+import { useFeedback } from "./AdminFeedback";
+import { adminFetch } from "./useRequireSession";
+import { Icon, IconButton, cx } from "./ui";
 
 export interface CoverImage {
   id: string;
@@ -18,151 +21,107 @@ interface CoverImageFieldProps {
   altText?: string;
 }
 
-export default function CoverImageField({
-  postId,
-  cover,
-  onRefresh,
-  altText,
-}: CoverImageFieldProps) {
+export default function CoverImageField({ postId, cover, onRefresh, altText }: CoverImageFieldProps) {
+  const { toast, confirm } = useFeedback();
   const [uploading, setUploading] = useState(false);
   const [removing, setRemoving] = useState(false);
-  const [error, setError] = useState("");
+  const [dragOver, setDragOver] = useState(false);
 
-  const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
+  const upload = async (file: File | undefined) => {
     if (!file || !file.type.startsWith("image/")) {
-      setError("Veuillez sélectionner une image (JPEG, PNG, etc.)");
+      toast("Choisis une image (JPEG, PNG, WebP…)", "error");
       return;
     }
-    setError("");
     setUploading(true);
     try {
       const formData = new FormData();
       formData.append("file", file);
-
-      const res = await fetch(`/api/admin/posts/${postId}/cover`, {
-        method: "POST",
-        body: formData,
-      });
-
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Erreur upload");
-
+      await adminFetch(`/api/admin/posts/${postId}/cover`, { method: "POST", body: formData });
+      toast(cover ? "Couverture remplacée" : "Couverture ajoutée");
       onRefresh();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Erreur lors de l'envoi");
+    } catch (e) {
+      toast(e instanceof Error ? e.message : "Envoi impossible", "error");
     } finally {
       setUploading(false);
-      e.target.value = "";
     }
   };
 
   const handleRemove = async () => {
-    if (!cover || !confirm("Retirer l’image de couverture ?")) return;
+    if (!cover) return;
+    const ok = await confirm({
+      title: "Retirer la couverture ?",
+      message: "La première photo de la galerie sera utilisée à la place.",
+      confirmLabel: "Retirer",
+      danger: true,
+    });
+    if (!ok) return;
     setRemoving(true);
-    setError("");
     try {
-      const res = await fetch(`/api/admin/posts/${postId}/cover`, {
-        method: "DELETE",
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Erreur suppression");
+      await adminFetch(`/api/admin/posts/${postId}/cover`, { method: "DELETE" });
+      toast("Couverture retirée");
       onRefresh();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Erreur lors de la suppression");
+    } catch (e) {
+      toast(e instanceof Error ? e.message : "Suppression impossible", "error");
     } finally {
       setRemoving(false);
     }
   };
 
-  const previewUrl = cover?.key
-    ? getCloudinaryUrl(cover.key, "card")
-    : null;
+  const previewUrl = cover?.key ? getCloudinaryUrl(cover.key, "card") : null;
 
   return (
-    <div>
-      <label className="block text-sm font-medium text-[#2D2D2D] mb-2">
-        Image de couverture
-      </label>
-
-      {error && (
-        <div className="mb-3 p-2 text-sm text-red-600 bg-red-50 rounded-md">
-          {error}
+    <div className="flex flex-wrap items-start gap-4">
+      {previewUrl && (
+        <div className="relative w-48 shrink-0">
+          <div className="aspect-[4/3] overflow-hidden rounded-lg border border-ink bg-paper">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={previewUrl} alt={altText || cover?.filename || "Couverture"} className="h-full w-full object-cover" />
+          </div>
+          <IconButton
+            label="Retirer la couverture"
+            tone="danger"
+            onClick={handleRemove}
+            disabled={removing}
+            className="absolute top-1.5 right-1.5 border-ink/20 bg-white"
+          >
+            <Icon.close />
+          </IconButton>
         </div>
       )}
 
-      <div className="flex flex-wrap gap-4 items-start">
-        {previewUrl && (
-          <div className="relative group shrink-0">
-            <div className="w-40 aspect-[4/3] rounded-lg overflow-hidden border border-gray-200 bg-gray-100 shadow-sm">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={previewUrl}
-                alt={altText || cover?.filename || "Couverture"}
-                className="w-full h-full object-cover"
-              />
-            </div>
-            <button
-              type="button"
-              onClick={handleRemove}
-              disabled={removing}
-              className="absolute -top-1 -right-1 z-10 w-6 h-6 flex items-center justify-center bg-red-500 text-white rounded-full hover:bg-red-600 opacity-0 group-hover:opacity-100 transition-opacity disabled:opacity-50"
-              title="Retirer la couverture"
-            >
-              <svg
-                className="w-4 h-4"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-                strokeWidth={2.5}
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="M18 6L6 18M6 6l12 12" />
-              </svg>
-            </button>
-          </div>
+      <label
+        onDragOver={(e) => {
+          e.preventDefault();
+          setDragOver(true);
+        }}
+        onDragLeave={() => setDragOver(false)}
+        onDrop={(e) => {
+          e.preventDefault();
+          setDragOver(false);
+          upload(e.dataTransfer.files?.[0]);
+        }}
+        className={cx(
+          "flex aspect-[4/3] w-48 shrink-0 cursor-pointer flex-col items-center justify-center gap-1 rounded-lg border-2 border-dashed px-3 text-center transition-colors",
+          "focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent",
+          dragOver ? "border-accent bg-paper" : "border-ink/30 hover:border-ink hover:bg-paper",
         )}
-
-        <label className="w-40 aspect-[4/3] flex flex-col items-center justify-center border-2 border-dashed border-gray-300 rounded-lg cursor-pointer hover:border-[#219CB8] hover:bg-gray-50 transition-colors shrink-0">
-          <input
-            type="file"
-            accept="image/*"
-            onChange={handleUpload}
-            disabled={uploading}
-            className="hidden"
-          />
-          {uploading ? (
-            <span className="text-xs text-gray-500 px-2 text-center">
-              Envoi...
-            </span>
-          ) : (
-            <>
-              <svg
-                className="w-8 h-8 text-gray-400 mb-1"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
-                />
-              </svg>
-              <span className="text-xs text-gray-500 px-2 text-center">
-                {cover ? "Remplacer" : "Ajouter une couverture"}
-              </span>
-            </>
-          )}
-        </label>
-      </div>
-
-      <p className="text-xs text-gray-500 mt-2">
-        Utilisée pour les cartes du portfolio et les listes. Si aucune image
-        n’est définie ici, la première photo de la galerie est affichée.
-      </p>
+      >
+        <input
+          type="file"
+          accept="image/*"
+          disabled={uploading}
+          className="sr-only"
+          onChange={(e) => {
+            upload(e.target.files?.[0]);
+            e.target.value = "";
+          }}
+        />
+        <span className="text-muted"><Icon.image /></span>
+        <span className="font-mono text-xs text-ink-soft">
+          {uploading ? "Envoi…" : cover ? "Remplacer" : "Ajouter une couverture"}
+        </span>
+        {!uploading && <span className="text-[11px] text-muted">ou glisser une image ici</span>}
+      </label>
     </div>
   );
 }
